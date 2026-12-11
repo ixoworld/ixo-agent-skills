@@ -216,6 +216,7 @@ interface RegistryStatement {
   layer: "static" | "runtime" | "reading";
   coverage: string;
   profiles?: string[];
+  rules?: string[];
 }
 
 function loadRuleRegistry(): Map<string, RegistryRule> {
@@ -237,15 +238,73 @@ function loadStatements(): RegistryStatement[] {
 export const RULE_REGISTRY = loadRuleRegistry();
 const STATEMENTS = loadStatements();
 
-/** Mirrors `uncheckedStatementsFor` in the @ixo/domain.md CLI for the bundled specification. */
+/**
+ * Registry rules this validator implements. A statement counts as verified here only when one of these
+ * rules enforces it; the bundled coverage map describes the upstream CLI, not this validator. A test
+ * keeps this set equal to the registry codes the validator emits.
+ */
+export const LOCAL_RULES: ReadonlySet<string> = new Set([
+  "anchoring-self-cid",
+  "broken-local-reference",
+  "capsule-cid",
+  "capsule-integrity",
+  "claim-without-review-path",
+  "constitution-conflicts-canonical",
+  "constitution-not-applicable-invalid",
+  "constitution-required",
+  "constitutional-ai-incomplete",
+  "constitutional-amendment-unapproved",
+  "constitutional-authority-unverified",
+  "constitutional-execution-incomplete",
+  "constitutional-instrument-unresolved",
+  "constitutional-subject-profile-unresolved",
+  "document-contract",
+  "document-pass-mismatch",
+  "duplicate-entry-id",
+  "duplicate-section",
+  "file-too-large",
+  "frontmatter-shape",
+  "incomplete-claim-contract",
+  "invalid-flow",
+  "linked-entity-without-rel",
+  "manifest-type-mismatch",
+  "missing-changelog-doc",
+  "missing-controller",
+  "missing-description-doc",
+  "missing-frontmatter",
+  "missing-manifest",
+  "missing-required-section",
+  "open-ended-agent-authority",
+  "operational-doc-expected",
+  "privacy-public-sensitive",
+  "profile-mismatch",
+  "schema",
+  "secret-in-index",
+  "section-order",
+  "source-authority",
+  "stale-domain-index",
+  "template-placeholder",
+  "unknown-section",
+  "unknown-top-level-key",
+  "unsafe-yaml",
+]);
+
+/**
+ * Statements this validator leaves unverified for a profile. Mirrors `uncheckedStatementsFor` in the
+ * @ixo/domain.md CLI, and also lists statements the CLI implements but this validator does not, with
+ * coverage `upstream_only`.
+ */
 export function unverifiedStatementsFor(profile: ConformanceProfile | null): UnverifiedStatement[] {
-  return STATEMENTS.filter(
-    (statement) =>
-      statement.coverage !== "implemented" &&
-      (statement.layer !== "runtime" ||
-        profile === null ||
-        (statement.profiles ?? []).includes(profile)),
-  ).map(({ id, layer, coverage }) => ({ id, layer, coverage }));
+  const result: UnverifiedStatement[] = [];
+  for (const statement of STATEMENTS) {
+    if (statement.layer === "runtime" && profile !== null && !(statement.profiles ?? []).includes(profile)) continue;
+    if (statement.coverage !== "implemented") {
+      result.push({ id: statement.id, layer: statement.layer, coverage: statement.coverage });
+    } else if (!(statement.rules ?? []).some((code) => LOCAL_RULES.has(code))) {
+      result.push({ id: statement.id, layer: statement.layer, coverage: "upstream_only" });
+    }
+  }
+  return result;
 }
 
 function addFinding(
@@ -503,10 +562,21 @@ const CANONICAL_SECTIONS = [
   "Privacy & Source-of-Truth Boundaries", "Playbooks", "Do's and Don'ts", "Changelog",
 ];
 
-// domain.type values that define a manifest document (spec §4.4).
-const MANIFEST_DOMAIN_TYPES = new Set([
-  "dao", "organisation", "project", "pod", "asset", "investment", "portfolio", "deed", "protocol", "dataset", "device",
-]);
+// The manifest_type each domain.type defines (spec §4.4, DMD-083..DMD-090).
+const MANIFEST_TYPE_BY_DOMAIN_TYPE: Readonly<Record<string, string>> = {
+  dao: "charter",
+  organisation: "charter",
+  project: "charter",
+  pod: "charter",
+  asset: "dossier",
+  investment: "prospectus",
+  portfolio: "prospectus",
+  deed: "terms",
+  protocol: "specification",
+  dataset: "datasheet",
+  device: "device-profile",
+};
+const MANIFEST_DOMAIN_TYPES = new Set(Object.keys(MANIFEST_TYPE_BY_DOMAIN_TYPE));
 
 function collectSectionHeadings(body: string): string[] {
   const headings: string[] = [];
@@ -1647,6 +1717,17 @@ function validateDomain(
     roles.push(role);
     if (role === "manifest" && (entry.category !== "manifest" || entry.authority !== "defining")) {
       addFinding(findings, "error", "document-contract", domainPath, "Manifest must be defining with category manifest.");
+    }
+    const expectedManifestType =
+      typeof domainType === "string" ? MANIFEST_TYPE_BY_DOMAIN_TYPE[domainType] : undefined;
+    if (role === "manifest" && expectedManifestType !== undefined && entry.manifest_type !== expectedManifestType) {
+      addFinding(
+        findings,
+        "warning",
+        "manifest-type-mismatch",
+        domainPath,
+        `Domain type ${JSON.stringify(domainType)} defines a ${expectedManifestType} manifest; found manifest_type ${JSON.stringify(entry.manifest_type)}.`,
+      );
     }
     if (role === "manifest" && entry.disclosure_pass !== 3) {
       addFinding(findings, "warning", "document-pass-mismatch", domainPath, "Manifest should use disclosure pass 3.");

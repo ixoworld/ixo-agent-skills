@@ -239,7 +239,9 @@ specification rather than to memory:
   skill packaging check, not a `domain.md` conformance rule.
 - Copy the validator's `unverified_statements` for the declared profile into the run report as evidence
   gaps. Static validation does not verify them; runtime statements remain open until the deployment's live
-  checks pass, and `reading` statements require the human review in the authoring guide.
+  checks pass, and `reading` statements require the human review in the authoring guide. Coverage
+  `upstream_only` marks a statement the `@ixo/domain.md` CLI enforces but this validator does not; run that
+  CLI when such a statement matters to the task.
 - Report a conflict between two statements, or between a statement and the user's data, as an open item.
   Do not resolve it silently.
 

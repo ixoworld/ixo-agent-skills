@@ -7,6 +7,7 @@ import test from "node:test";
 
 import {
   main,
+  LOCAL_RULES,
   RULE_REGISTRY,
   unverifiedStatementsFor,
   type MainOptions,
@@ -181,6 +182,30 @@ test("every emitted domain.md code is a first-class registry rule and package co
   for (const code of PACKAGE_CODES) {
     assert.ok(!RULE_REGISTRY.has(code) && !aliases.has(code), `package code ${code} collides with the registry`);
     assert.ok(emitted.has(code), `declared package code ${code} is never emitted`);
+  }
+  const emittedRegistryCodes = [...emitted].filter((code) => RULE_REGISTRY.has(code)).sort();
+  assert.deepEqual([...LOCAL_RULES].sort(), emittedRegistryCodes, "LOCAL_RULES must equal the registry codes this validator emits");
+});
+
+test("a manifest whose type does not match the domain type is reported", async () => {
+  const report = await validatePackage(
+    { "domain.md": (await fixture(GOVERNED_FIXTURE_PATH)).replace('manifest_type: "charter"', 'manifest_type: "dossier"') },
+    { mode: "derived", expectedProfile: "authoring_draft", expectedClass: EXPECTED_CLASS },
+  );
+  const finding = report.findings.find((item) => item.code === "manifest-type-mismatch");
+  assert.ok(finding, JSON.stringify(report.findings, null, 2));
+  assert.equal(finding.severity, "warning");
+  assert.ok(finding.statements.includes("DMD-084"));
+});
+
+test("statements enforced only by the upstream CLI are reported as unverified here", async () => {
+  const unverified = new Map(unverifiedStatementsFor("authoring_draft").map((item) => [item.id, item.coverage]));
+  assert.equal(unverified.get("DMD-206"), "upstream_only", "template-contract is enforced upstream only");
+  assert.equal(unverified.get("DMD-201"), "upstream_only", "network-policy is enforced upstream only");
+  assert.equal(unverified.get("DMD-225"), undefined, "missing-frontmatter is enforced locally");
+  assert.equal(unverified.get("DMD-084"), undefined, "manifest-type-mismatch is enforced locally");
+  for (const [id, coverage] of unverified) {
+    assert.ok(["runtime", "reading", "planned", "uncovered", "upstream_only"].includes(coverage), `${id}: ${coverage}`);
   }
 });
 
