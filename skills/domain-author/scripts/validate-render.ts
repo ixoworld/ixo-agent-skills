@@ -33,8 +33,11 @@ const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_DOMAIN_BYTES = 1024 * 1024;
 const MAX_YAML_DEPTH = 64;
 const MAX_YAML_NODES = 10_000;
-const VALIDATOR_VERSION = "1.0.0-rc.3";
+const VALIDATOR_VERSION = "1.0.0-rc.4";
+const SPEC_VERSION = "1.0.0-rc.4";
 const DOMAIN_SCHEMA_PATH = resolve(__dirname, "../references/domain-md.schema.json");
+const STATEMENTS_PATH = resolve(__dirname, "../references/domain-md-statements.json");
+const RULE_COVERAGE_PATH = resolve(__dirname, "../references/domain-md-rule-coverage.json");
 const CONSTITUTION_NAMESPACE = "https://w3id.org/ixo/vocab/v1/constitution#";
 const CONSTITUTIONAL_ARCHETYPES = new Set([
   "Stewarded",
@@ -121,11 +124,23 @@ type Mode = "derived" | "protocol" | "standalone" | "template";
 type ConformanceProfile = "authoring_draft" | "persisted_draft" | "anchored" | "runtime";
 type Severity = "error" | "warning";
 
+type RuleScope = "domain.md" | "package";
+
 interface Finding {
   severity: Severity;
   code: string;
+  /** `domain.md` for a code in the bundled specification rule registry; `package` for a skill-local packaging check. */
+  rule_scope: RuleScope;
+  /** Specification statement identifiers (DMD-NNN) that the registry rule cites; empty for package checks. */
+  statements: string[];
   path: string;
   message: string;
+}
+
+interface UnverifiedStatement {
+  id: string;
+  layer: "static" | "runtime" | "reading";
+  coverage: string;
 }
 
 interface CliArgs {
@@ -155,6 +170,7 @@ export interface MainOptions {
 export interface ValidationReport {
   validator: string;
   validator_version: string;
+  spec_version: string;
   mode: Mode;
   profile: ConformanceProfile | null;
   root: string;
@@ -162,6 +178,8 @@ export interface ValidationReport {
   errors: number;
   warnings: number;
   findings: Finding[];
+  /** Statements this static validator leaves unverified for the declared profile (runtime, reading, planned, or uncovered). */
+  unverified_statements: UnverifiedStatement[];
   scope: string;
 }
 
@@ -186,6 +204,109 @@ function isRecord(value: unknown): value is RecordValue {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+interface RegistryRule {
+  code: string;
+  status: string;
+  statements: string[];
+  aliases: string[];
+}
+
+interface RegistryStatement {
+  id: string;
+  layer: "static" | "runtime" | "reading";
+  coverage: string;
+  profiles?: string[];
+  rules?: string[];
+}
+
+function loadRuleRegistry(): Map<string, RegistryRule> {
+  const coverage = JSON.parse(readFileSync(RULE_COVERAGE_PATH, "utf-8")) as { rules: RegistryRule[] };
+  return new Map(coverage.rules.map((rule) => [rule.code, rule]));
+}
+
+function loadStatements(): RegistryStatement[] {
+  const register = JSON.parse(readFileSync(STATEMENTS_PATH, "utf-8")) as {
+    specVersion: string;
+    statements: RegistryStatement[];
+  };
+  if (register.specVersion !== SPEC_VERSION) {
+    throw new Error(`Bundled statements are for ${register.specVersion}, expected ${SPEC_VERSION}.`);
+  }
+  return register.statements;
+}
+
+export const RULE_REGISTRY = loadRuleRegistry();
+const STATEMENTS = loadStatements();
+
+/**
+ * Registry rules this validator implements. A statement counts as verified here only when one of these
+ * rules enforces it; the bundled coverage map describes the upstream CLI, not this validator. A test
+ * keeps this set equal to the registry codes the validator emits.
+ */
+export const LOCAL_RULES: ReadonlySet<string> = new Set([
+  "anchoring-self-cid",
+  "broken-local-reference",
+  "capsule-cid",
+  "capsule-integrity",
+  "claim-without-review-path",
+  "constitution-conflicts-canonical",
+  "constitution-not-applicable-invalid",
+  "constitution-required",
+  "constitutional-ai-incomplete",
+  "constitutional-amendment-unapproved",
+  "constitutional-authority-unverified",
+  "constitutional-execution-incomplete",
+  "constitutional-instrument-unresolved",
+  "constitutional-subject-profile-unresolved",
+  "document-contract",
+  "document-pass-mismatch",
+  "duplicate-entry-id",
+  "duplicate-section",
+  "file-too-large",
+  "frontmatter-shape",
+  "incomplete-claim-contract",
+  "invalid-flow",
+  "linked-entity-without-rel",
+  "manifest-type-mismatch",
+  "missing-changelog-doc",
+  "missing-controller",
+  "missing-description-doc",
+  "missing-frontmatter",
+  "missing-manifest",
+  "missing-required-section",
+  "open-ended-agent-authority",
+  "operational-doc-expected",
+  "privacy-public-sensitive",
+  "profile-mismatch",
+  "schema",
+  "secret-in-index",
+  "section-order",
+  "source-authority",
+  "stale-domain-index",
+  "template-placeholder",
+  "unknown-section",
+  "unknown-top-level-key",
+  "unsafe-yaml",
+]);
+
+/**
+ * Statements this validator leaves unverified for a profile. Mirrors `uncheckedStatementsFor` in the
+ * @ixo/domain.md CLI, and also lists statements the CLI implements but this validator does not, with
+ * coverage `upstream_only`.
+ */
+export function unverifiedStatementsFor(profile: ConformanceProfile | null): UnverifiedStatement[] {
+  const result: UnverifiedStatement[] = [];
+  for (const statement of STATEMENTS) {
+    if (statement.layer === "runtime" && profile !== null && !(statement.profiles ?? []).includes(profile)) continue;
+    if (statement.coverage !== "implemented") {
+      result.push({ id: statement.id, layer: statement.layer, coverage: statement.coverage });
+    } else if (!(statement.rules ?? []).some((code) => LOCAL_RULES.has(code))) {
+      result.push({ id: statement.id, layer: statement.layer, coverage: "upstream_only" });
+    }
+  }
+  return result;
+}
+
 function addFinding(
   findings: Finding[],
   severity: Severity,
@@ -193,7 +314,15 @@ function addFinding(
   path: string,
   message: string,
 ): void {
-  findings.push({ severity, code, path, message });
+  const rule = RULE_REGISTRY.get(code);
+  findings.push({
+    severity,
+    code,
+    rule_scope: rule ? "domain.md" : "package",
+    statements: rule ? [...rule.statements] : [],
+    path,
+    message,
+  });
 }
 
 function loadText(path: string, findings: Finding[]): string | undefined {
@@ -229,7 +358,7 @@ function loadText(path: string, findings: Finding[]): string | undefined {
 function parseFrontmatter(path: string, text: string, findings: Finding[]): RecordValue | undefined {
   const match = FRONTMATTER_BLOCK.exec(text);
   if (!match) {
-    addFinding(findings, "error", "frontmatter-missing", path, "YAML frontmatter is missing.");
+    addFinding(findings, "error", "missing-frontmatter", path, "YAML frontmatter is missing.");
     return undefined;
   }
   const document = parseDocument(match[1], {
@@ -276,7 +405,7 @@ function parseFrontmatter(path: string, text: string, findings: Finding[]): Reco
   try {
     value = document.toJS({ maxAliasCount: 0 });
   } catch (error) {
-    addFinding(findings, "error", "frontmatter-invalid", path, String(error));
+    addFinding(findings, "error", "unsafe-yaml", path, String(error));
     return undefined;
   }
   if (!isRecord(value)) {
@@ -433,10 +562,21 @@ const CANONICAL_SECTIONS = [
   "Privacy & Source-of-Truth Boundaries", "Playbooks", "Do's and Don'ts", "Changelog",
 ];
 
-// domain.type values that define a manifest document (spec §4.4).
-const MANIFEST_DOMAIN_TYPES = new Set([
-  "dao", "organisation", "project", "pod", "asset", "investment", "portfolio", "deed", "protocol", "dataset", "device",
-]);
+// The manifest_type each domain.type defines (spec §4.4, DMD-083..DMD-090).
+const MANIFEST_TYPE_BY_DOMAIN_TYPE: Readonly<Record<string, string>> = {
+  dao: "charter",
+  organisation: "charter",
+  project: "charter",
+  pod: "charter",
+  asset: "dossier",
+  investment: "prospectus",
+  portfolio: "prospectus",
+  deed: "terms",
+  protocol: "specification",
+  dataset: "datasheet",
+  device: "device-profile",
+};
+const MANIFEST_DOMAIN_TYPES = new Set(Object.keys(MANIFEST_TYPE_BY_DOMAIN_TYPE));
 
 function collectSectionHeadings(body: string): string[] {
   const headings: string[] = [];
@@ -688,7 +828,7 @@ function validateConstitution(
       "error",
       "constitution-required",
       path,
-      "Every domain.md 1.0.0-rc.3 document must declare constitutional status.",
+      "Every domain.md 1.0.0-rc.4 document must declare constitutional status.",
     );
     return;
   }
@@ -1526,7 +1666,7 @@ function validateDomain(
   }
 
   if (!isRecord(data.domain)) {
-    addFinding(findings, "error", "domain-shape", domainPath, "domain must be a mapping.");
+    addFinding(findings, "error", "schema", domainPath, "domain must be a mapping.");
     return profile;
   }
   const domain = data.domain;
@@ -1559,7 +1699,7 @@ function validateDomain(
     addFinding(
       findings,
       "error",
-      "documents-shape",
+      "schema",
       domainPath,
       "documents must be a list or a mapping with entries list.",
     );
@@ -1571,12 +1711,23 @@ function validateDomain(
   entries.forEach((entry, index) => {
     const role = entry.role;
     if (typeof role !== "string" || role.trim() === "") {
-      addFinding(findings, "error", "document-role", domainPath, `documents entry ${index} has no role.`);
+      addFinding(findings, "error", "schema", domainPath, `documents entry ${index} has no role.`);
       return;
     }
     roles.push(role);
     if (role === "manifest" && (entry.category !== "manifest" || entry.authority !== "defining")) {
-      addFinding(findings, "error", "manifest-contract", domainPath, "Manifest must be defining with category manifest.");
+      addFinding(findings, "error", "document-contract", domainPath, "Manifest must be defining with category manifest.");
+    }
+    const expectedManifestType =
+      typeof domainType === "string" ? MANIFEST_TYPE_BY_DOMAIN_TYPE[domainType] : undefined;
+    if (role === "manifest" && expectedManifestType !== undefined && entry.manifest_type !== expectedManifestType) {
+      addFinding(
+        findings,
+        "warning",
+        "manifest-type-mismatch",
+        domainPath,
+        `Domain type ${JSON.stringify(domainType)} defines a ${expectedManifestType} manifest; found manifest_type ${JSON.stringify(entry.manifest_type)}.`,
+      );
     }
     if (role === "manifest" && entry.disclosure_pass !== 3) {
       addFinding(findings, "warning", "document-pass-mismatch", domainPath, "Manifest should use disclosure pass 3.");
@@ -1598,7 +1749,7 @@ function validateDomain(
     addFinding(
       findings,
       canonicalRoles.has(duplicate) ? "error" : "warning",
-      "duplicate-document-role",
+      "document-contract",
       domainPath,
       `Document role ${JSON.stringify(duplicate)} appears more than once.`,
     );
@@ -1713,7 +1864,7 @@ function validateDomain(
       if (!Array.isArray(scope.sources)) continue;
       for (const source of scope.sources) {
         if (typeof source === "string" && !order.has(source)) {
-          addFinding(findings, "error", "unscoped-authority-conflict", domainPath, `Authority scope source ${JSON.stringify(source)} is absent from conflict_resolution_order.`);
+          addFinding(findings, "error", "source-authority", domainPath, `Authority scope source ${JSON.stringify(source)} is absent from conflict_resolution_order.`);
         }
       }
     }
@@ -2017,6 +2168,7 @@ export async function main(options: MainOptions): Promise<ValidationReport> {
   return {
     validator: "domain-author/validate-render.ts",
     validator_version: VALIDATOR_VERSION,
+    spec_version: SPEC_VERSION,
     mode: options.mode,
     profile,
     root,
@@ -2024,6 +2176,7 @@ export async function main(options: MainOptions): Promise<ValidationReport> {
     errors,
     warnings,
     findings,
+    unverified_statements: unverifiedStatementsFor(profile),
     scope: "static schema and semantic conformance; external CID, canonical-state, capability, freshness, and runtime authorization checks remain required",
   };
 }
