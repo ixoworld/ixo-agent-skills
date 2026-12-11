@@ -1,9 +1,9 @@
 ---
-version: "1.0.0-rc.3"
+version: "1.0.0-rc.4"
 kind: "domain.md"
 conformance:
-  spec_version: "1.0.0-rc.3"
-  schema: "urn:ixo:domain-md:schema:1.0.0-rc.3"
+  spec_version: "1.0.0-rc.4"
+  schema: "urn:ixo:domain-md:schema:1.0.0-rc.4"
   profile: "authoring_draft"
 document_revision: "0.1.0"
 name: "Public Biodiversity Dataset"
@@ -117,4 +117,4 @@ Only public metadata and resource references may be published. The source datase
 ## Do's and Don'ts
 Read and cite public metadata. Never treat the index as authorization to alter source records.
 ## Changelog
-Initial passive rc.3 example.
+Initial passive rc.4 example.

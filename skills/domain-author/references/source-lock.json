@@ -1,21 +1,36 @@
 {
   "domain_md": {
     "repository": "https://github.com/ixoworld/domain.md",
-    "pull_request": "https://github.com/ixoworld/domain.md/pull/22",
-    "commit": "bc365f9fb282fb3438389e44c7e450b8168984a4",
+    "pull_request": "https://github.com/ixoworld/domain.md/pull/47",
+    "commit": "5a62f4214b96dfe28658e0606b57fecae906a7f8",
+    "commit_status": "pull_request_head_unmerged",
     "specification": {
-      "version": "1.0.0-rc.3",
+      "version": "1.0.0-rc.4",
       "source_path": "docs/spec.md",
       "bundled_path": "references/domain-md-spec.md",
       "bundled": true,
-      "sha256": "d2de7f5deb79652b5aa3a2073d99da3e310be6ce0b338f5d1e68b7d0333e294c"
+      "sha256": "7dd27162e29325daa4da277b6e0f38e015ad473bc4fe6ba81b8277ba116dc43e"
     },
     "schema": {
-      "id": "urn:ixo:domain-md:schema:1.0.0-rc.3",
+      "id": "urn:ixo:domain-md:schema:1.0.0-rc.4",
       "source_path": "spec/domain-md.schema.json",
       "bundled_path": "references/domain-md.schema.json",
       "bundled": true,
-      "sha256": "103fadfeb3f1c7a634609ff8e33e6eaf5692ead16fe1ca5198a2d2cbfd782119"
+      "sha256": "5c0837c81e2faac48de17da2e74717672ec89c337a1396637e3bfdb66e40d906"
+    },
+    "statements": {
+      "version": "1.0.0-rc.4",
+      "source_path": "spec/statements.json",
+      "bundled_path": "references/domain-md-statements.json",
+      "bundled": true,
+      "sha256": "f77c68efecdb2a8ba62f743740862429400c5e99c95cf57a37447ffb9a8db8c6"
+    },
+    "rule_coverage": {
+      "version": "1.0.0-rc.4",
+      "source_path": "docs/statement-coverage.json",
+      "bundled_path": "references/domain-md-rule-coverage.json",
+      "bundled": true,
+      "sha256": "7dff2fa8ea4a218bc5634433dbb5993c0fa0e2a1356aa5827c5698e93744d45e"
     }
   },
   "constitution_vocabulary": {

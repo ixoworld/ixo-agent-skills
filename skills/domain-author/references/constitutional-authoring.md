@@ -1,6 +1,6 @@
 # Constitutional authoring
 
-Use this reference when a domain is created, migrated, or reviewed under `domain.md` `1.0.0-rc.3`.
+Use this reference when a domain is created, migrated, or reviewed under `domain.md` `1.0.0-rc.4`.
 The bundled specification and schema are normative. The constitutional vocabulary is
 `https://w3id.org/ixo/vocab/v1/constitution#` (`con:`); its legal-form-independent subject catalogue is
 `https://w3id.org/ixo/vocab/v1/constitution/subjects`.
@@ -175,7 +175,7 @@ No stage self-authorizes the next.
 
 ## Validate and hand off
 
-Every rc.3 domain declares constitutional status and a complete `subject_profile`.
+Every rc.4 domain declares constitutional status and a complete `subject_profile`.
 
 - Require a complete package for `dao`, `organisation`, `project`, `protocol`, `marketplace`, or `pod`
   domains; any domain with agents or agentic twins; agent controllers; or `bounded_evaluate` /
