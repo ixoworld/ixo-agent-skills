@@ -1,0 +1,22 @@
+{
+  "environment": "local design simulation",
+  "source": {
+    "id": "A",
+    "progress": "The integration was completed on Tuesday.",
+    "risk": "Vendor signoff is outstanding.",
+    "next": "Ana will follow up on Friday."
+  },
+  "missing": {
+    "state": "awaiting evidence",
+    "source_route": "connector inaccessible",
+    "request": "Attach or paste the latest source note.",
+    "draft": null
+  },
+  "after_manual_recovery": {
+    "state": "awaiting account owner review",
+    "source_route": "manually pasted note",
+    "draft": "The integration was completed on Tuesday. [A] Vendor signoff is outstanding. [A] Ana will follow up on Friday. [A]",
+    "acceptance_authority": "@account-owner:local.invalid",
+    "sent": false
+  }
+}

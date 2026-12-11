@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9",
+  "code": "decide-whether-to-pay-an-invoice",
+  "recipeVersion": "0.1.0",
+  "label": "Decide whether to pay an invoice",
+  "description": "Match an invoice to its order and accepted delivery so the authorized approver can record a decision.",
+  "baseRecipe": "evaluation",
+  "creates": "draft",
+  "shape": {
+    "version": 1,
+    "code": "recipe/decide-whether-to-pay-an-invoice",
+    "axes": [],
+    "transitions": [],
+    "progressRules": [],
+    "inferredRecordPolicy": {
+      "autoAccept": [],
+      "neverAutoAccept": []
+    }
+  },
+  "draft": {
+    "intent": "Determine whether the invoice matches the order and the goods or services accepted.",
+    "outcome": "An evidence-linked approve, hold or decline decision for accounts payable.",
+    "definitionOfDone": "The named finance approver accepts a determination citing the invoice, order, delivery evidence or outstanding evidence request, with reasons.",
+    "scopeIncluded": [
+      "Invoice and order references, amount, currency, supplier and accepted delivery"
+    ],
+    "scopeExcluded": [
+      "Payment execution",
+      "Bank instructions"
+    ],
+    "constraints": [
+      "If the Flow or accounting connector is unavailable, attach the invoice, PO and receipt to the Topic or paste referenced extracts. Preserve matched items while waiting for evidence."
+    ],
+    "assumptions": [
+      "Confirm the owner and acceptance authority with the Space before assigning either role."
+    ],
+    "questions": [
+      "Who owns this evaluation and who may accept the result?",
+      "Which evidence establishes accepted delivery against this order?"
+    ]
+  }
+}

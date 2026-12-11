@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "did:ixo:entity:27f628cc33b0bc1f7776f53affe9b28c",
+  "code": "prepare-a-client-update",
+  "recipeVersion": "0.1.0",
+  "label": "Prepare a client update",
+  "description": "Draft a sourced client update for the account owner to approve.",
+  "baseRecipe": "project",
+  "creates": "draft",
+  "shape": {
+    "version": 1,
+    "code": "recipe/prepare-a-client-update",
+    "axes": [],
+    "transitions": [],
+    "progressRules": [],
+    "inferredRecordPolicy": {
+      "autoAccept": [],
+      "neverAutoAccept": []
+    }
+  },
+  "draft": {
+    "intent": "Give the client a clear account of progress, open risks and next steps.",
+    "outcome": "A client-ready update with traceable claims and an explicit next action.",
+    "definitionOfDone": "The named account owner accepts the cited draft revision for the intended client.",
+    "scopeIncluded": [
+      "Current progress, dependencies and next actions"
+    ],
+    "scopeExcluded": [
+      "Sending the update",
+      "New commitments"
+    ],
+    "constraints": [
+      "If the Flow or connected source is unavailable, paste dated notes or attach a record in the Topic. Keep the draft there for the account owner's review."
+    ],
+    "assumptions": [
+      "Confirm the owner and acceptance authority with the Space before assigning either role."
+    ],
+    "questions": [
+      "Which client and reporting period does this update cover?",
+      "Who can approve this version?"
+    ]
+  }
+}
