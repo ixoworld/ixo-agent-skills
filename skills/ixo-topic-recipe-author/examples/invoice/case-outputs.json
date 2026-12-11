@@ -1,0 +1,33 @@
+{
+  "environment": "local design simulation",
+  "source_case": {
+    "recommendation": "hold",
+    "matched_amount": true,
+    "citations": [
+      "Invoice 701",
+      "PO 14"
+    ],
+    "open_items": [
+      "Obtain a dated accepted-delivery record linked to PO 14.",
+      "Verify supplier across invoice and order.",
+      "Verify currency across invoice and order.",
+      "Verify the invoice-to-order reference."
+    ],
+    "acceptance_authority": "@finance-approver:local.invalid",
+    "state": "awaiting authorized acceptance",
+    "payment_executed": false
+  },
+  "separate_synthetic_complete_case": {
+    "recommendation": "approve",
+    "matched_amount": true,
+    "citations": [
+      "Invoice 701",
+      "PO 14",
+      "test receipt R1"
+    ],
+    "open_items": [],
+    "acceptance_authority": "@finance-approver:local.invalid",
+    "state": "awaiting authorized acceptance",
+    "payment_executed": false
+  }
+}

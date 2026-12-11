@@ -1,0 +1,132 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://w3id.org/ixo/context/v1",
+    {
+      "attribute": "https://w3id.org/ixo/attributes/v1/",
+      "schema": "https://schema.org/",
+      "ixo": "https://w3id.org/ixo/vocab/v1",
+      "prov": "http://www.w3.org/ns/prov#",
+      "proj": "https://linked.data.gov.au/def/project#",
+      "xsd": "http://www.w3.org/2001/XMLSchema#",
+      "id": "@id",
+      "type": "@type",
+      "ixo:vector": {
+        "@container": "@list",
+        "@type": "xsd:double"
+      },
+      "@protected": true
+    },
+    {
+      "topicRecipe": {
+        "@id": "https://github.com/ixoworld/topic-protocol/ns/topic-recipe/v1#topicRecipe",
+        "@type": "@json"
+      },
+      "relatedDocument": {
+        "@id": "schema:subjectOf",
+        "@container": "@set"
+      },
+      "@protected": true
+    }
+  ],
+  "id": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9#dmn",
+  "type": [
+    "VerifiableCredential",
+    "ixo:DomainCard"
+  ],
+  "issuer": {
+    "id": "did:example:local-controller"
+  },
+  "validFrom": "2026-12-11T00:00:00Z",
+  "credentialSchema": {
+    "id": "https://w3id.org/ixo/schemas/ixo-domain-card-1.json",
+    "type": "JsonSchema"
+  },
+  "credentialSubject": {
+    "id": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9",
+    "type": [
+      "ixo:Domain",
+      "ixo:protocol/topic"
+    ],
+    "additionalType": [
+      "schema:Organization",
+      "Topic Recipe"
+    ],
+    "name": "Decide whether to pay an invoice",
+    "description": "Match an invoice to its order and accepted delivery so the authorized approver can record a decision.",
+    "sameAs": [],
+    "logo": {
+      "type": "schema:ImageObject",
+      "id": "",
+      "contentUrl": ""
+    },
+    "image": [
+      {
+        "type": "schema:ImageObject",
+        "id": "",
+        "contentUrl": ""
+      }
+    ],
+    "keywords": [],
+    "knowsAbout": [],
+    "composition": {
+      "type": "schema:Collection",
+      "hasPart": []
+    },
+    "makesOffer": [],
+    "relationships": {
+      "prov:wasAssociatedWith": [],
+      "memberOf": [],
+      "funding": []
+    },
+    "agents": [],
+    "credentials": [],
+    "attributes": [],
+    "project": {},
+    "relatedDocument": [
+      {
+        "type": [
+          "schema:DigitalDocument"
+        ],
+        "id": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9#top-01",
+        "description": "Pinned Topic Shape JSON for recipe version 0.1.0.",
+        "mediaType": "application/json"
+      }
+    ],
+    "topicRecipe": {
+      "profileVersion": "1.1.0-proposed",
+      "entityType": "protocol/topic",
+      "instantiation": "reviewable-draft",
+      "version": "0.1.0",
+      "protocolVersion": "1.0.0-rc.7",
+      "baseKind": "evaluation",
+      "baseRecipe": "evaluation",
+      "publication": "draft",
+      "listingVisibility": "private",
+      "shapeResource": {
+        "id": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9#top-01",
+        "version": "0.1.0",
+        "digest": "sha256:099683edae7c1a13a88793dd49cb064cf86539d20f4f143e5296620af2e435d7",
+        "mediaType": "application/json",
+        "vfs": {
+          "provider": "ixo-vfs",
+          "resource": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9",
+          "fileId": "",
+          "version": "",
+          "path": "shape.json"
+        },
+        "access": {
+          "mode": "ucan",
+          "delegation": {
+            "authority": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9",
+            "requestEndpoint": ""
+          },
+          "paywall": {
+            "protocol": "x402",
+            "status": "planned"
+          }
+        }
+      }
+    }
+  }
+}

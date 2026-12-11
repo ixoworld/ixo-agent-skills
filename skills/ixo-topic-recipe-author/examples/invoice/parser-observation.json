@@ -1,0 +1,33 @@
+{
+  "kind": "recipe",
+  "pin": {
+    "id": "did:ixo:entity:60ec41a6e8658d23e83f5074fde0c0b9",
+    "version": "0.1.0",
+    "digest": "sha256:7f2c17decf43610912fddafc825c6c6fafc202fa9f6992b27eabe14359a505ea"
+  },
+  "draft": {
+    "intent": "Determine whether the invoice matches the order and the goods or services accepted.",
+    "outcome": "An evidence-linked approve, hold or decline decision for accounts payable.",
+    "definitionOfDone": "The named finance approver accepts a determination citing the invoice, order, delivery evidence or outstanding evidence request, with reasons.",
+    "scopeIncluded": [
+      "Invoice and order references, amount, currency, supplier and accepted delivery"
+    ],
+    "scopeExcluded": [
+      "Payment execution",
+      "Bank instructions"
+    ],
+    "constraints": [
+      "If the Flow or accounting connector is unavailable, attach the invoice, PO and receipt to the Topic or paste referenced extracts. Preserve matched items while waiting for evidence."
+    ],
+    "assumptions": [
+      "Confirm the owner and acceptance authority with the Space before assigning either role."
+    ],
+    "questions": [
+      "Who owns this evaluation and who may accept the result?",
+      "Which evidence establishes accepted delivery against this order?"
+    ]
+  },
+  "reparsedAfterClear": true,
+  "changedBytes": "digest_mismatch",
+  "offeredFlow": null
+}
