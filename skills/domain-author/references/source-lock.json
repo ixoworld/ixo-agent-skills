@@ -2,8 +2,8 @@
   "domain_md": {
     "repository": "https://github.com/ixoworld/domain.md",
     "pull_request": "https://github.com/ixoworld/domain.md/pull/47",
-    "commit": "5a62f4214b96dfe28658e0606b57fecae906a7f8",
-    "commit_status": "pull_request_head_unmerged",
+    "commit": "b5e482c84bdca45c579f1cf28b1a9514ad144315",
+    "commit_status": "merged",
     "specification": {
       "version": "1.0.0-rc.4",
       "source_path": "docs/spec.md",
