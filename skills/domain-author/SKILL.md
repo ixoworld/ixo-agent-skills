@@ -33,7 +33,9 @@ as controlled run inputs, not as remembered knowledge.
   [references/domain-md.schema.json](references/domain-md.schema.json) fully before authoring or changing a
   `domain.md`. The schema is the machine-readable structural contract; the specification contains the
   normative semantic rules. A schema pass alone is not conformance.
-- Verify the bundled specification and schema against
+- Verify the bundled specification, schema, statement register
+  ([references/domain-md-statements.json](references/domain-md-statements.json)), and rule coverage map
+  ([references/domain-md-rule-coverage.json](references/domain-md-rule-coverage.json)) against
   [references/source-lock.json](references/source-lock.json) before every run. The same lock records the
   merged namespace commit and upstream context and vocabulary digests for provenance only. Those JSON-LD
   artifacts are not bundled; retrieve their exact immutable upstream bytes when a task requires them, and
@@ -52,7 +54,7 @@ as controlled run inputs, not as remembered knowledge.
 
 Complete preflight before generating files.
 
-1. **Pin the specification.** Default to bundled `domain.md` specification `1.0.0-rc.3` and its paired JSON
+1. **Pin the specification.** Default to bundled `domain.md` specification `1.0.0-rc.4` and its paired JSON
    Schema. Verify both paths and SHA-256 digests against `references/source-lock.json`. A different local
    path, immutable CID, or versioned URL may
    replace them only when the user identifies that version and the installed validator explicitly supports
@@ -76,7 +78,7 @@ Complete preflight before generating files.
    Publication and on-chain operations remain outside this skill in all modes.
 6. **Classify the constitutional subject.** Determine the enduring subject independently of legal form,
    select one or more subject-type IRIs and any governance archetypes, inventory existing instruments, and
-   decide whether the tiered rc.3 requirement needs a complete constitutional package. Every domain,
+   decide whether the tiered constitutional requirement needs a complete constitutional package. Every domain,
    including a passive exemption, requires a complete `subject_profile`.
 
 Do not proceed on an unresolved source, identity, type, target, capability, or authority ambiguity.
@@ -138,8 +140,8 @@ Run both gates:
 
 1. Install the locked TypeScript validator dependencies with `npm ci --prefix scripts`, then run
    `npm exec --prefix scripts -- tsx scripts/validate-render.ts <staging-dir> --mode derived --expected-profile authoring_draft --expected-class <protocol-did>`.
-2. Confirm that the report names `domain-author-validator` version `1.0.0-rc.3`, has `ok: true`, and records
-   no errors. This validator applies the bundled JSON Schema plus local semantic and package checks. It does
+2. Confirm that the report names validator version `1.0.0-rc.4` and `spec_version` `1.0.0-rc.4`, has
+   `ok: true`, and records no errors. This validator applies the bundled JSON Schema plus local semantic and package checks. It does
    not perform resolver, revocation, external CID, chain-anchor, trusted-clock, or live authorization checks.
 
 Then perform the human-readable review in the authoring guide. Block on every error. Label a package
@@ -185,7 +187,7 @@ unless the user explicitly requests it.
 
 1. Use the constitutional interview to classify the subject independently of legal form and determine
    whether existing instruments can be ingested or a de-novo operational constitution is required.
-2. Author the domain and companion documents directly from the pinned rc.3 specification. Do not invent
+2. Author the domain and companion documents directly from the pinned rc.4 specification. Do not invent
    protocol lineage or set `domain.class` merely to satisfy a validator.
 3. Apply the same deterministic rendering, constitutional reference, draft-state, validation, persistence,
    and controller-handoff gates as Workflow A. Validate with `--mode standalone`.
@@ -219,6 +221,30 @@ For protocol output, use `--mode protocol`. For a domain without protocol-templa
 not a rendered `domain.md`. Run the regression suite with `npm test --prefix scripts` and the compiler gate
 with `npm run typecheck --prefix scripts`.
 
+## Statement traceability
+
+The rc.4 specification gives every normative statement a stable identifier (`DMD-NNN`). The statement
+register records each statement's layer (`static`, `runtime`, or `reading`), the profiles a runtime statement
+applies to, and the registry rules that enforce it. Use it so that every claim in a run report traces to the
+specification rather than to memory:
+
+- Cite statements by identifier, and quote the statement verbatim when its exact wording matters. Never cite
+  an identifier that is absent from the bundled register, and never treat an example, template, notation
+  block, or coverage note as a statement.
+- Label every decision in the run report as exactly one of: **spec statement** (required by a cited
+  `DMD-NNN`), **domain choice** (a value the specification leaves to the domain, approved by the user), or
+  **open item** (unresolved, disputed, or awaiting evidence). Do not present a domain choice as a
+  specification requirement.
+- Report validator findings with their `code`, `rule_scope`, and `statements`. A `package` finding is a
+  skill packaging check, not a `domain.md` conformance rule.
+- Copy the validator's `unverified_statements` for the declared profile into the run report as evidence
+  gaps. Static validation does not verify them; runtime statements remain open until the deployment's live
+  checks pass, and `reading` statements require the human review in the authoring guide. Coverage
+  `upstream_only` marks a statement the `@ixo/domain.md` CLI enforces but this validator does not; run that
+  CLI when such a statement matters to the task.
+- Report a conflict between two statements, or between a statement and the user's data, as an open item.
+  Do not resolve it silently.
+
 ## Required handoff
 
 Return a concise run report containing:
@@ -226,7 +252,9 @@ Return a concise run report containing:
 - operation, mode, run ID, timestamp, and final state (`draft`, `persisted`, `partial`, or `blocked`);
 - pinned specification and template source identities;
 - output paths and, when persisted, exact write receipts and re-fetch evidence;
-- validation commands, validator versions, results, warnings, and unresolved evidence gaps;
+- validation commands, validator versions, results, warnings, and unresolved evidence gaps, including the
+  `unverified_statements` for the declared profile;
+- each decision labelled spec statement (with `DMD-NNN`), domain choice, or open item;
 - assumptions approved by the user and all defaults applied;
 - constitutional subject classification, effect posture, instrument provenance, execution mode,
   Constitutional-AI mode, and unresolved live-authority evidence;

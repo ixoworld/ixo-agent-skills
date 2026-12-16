@@ -5,11 +5,55 @@ import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 
-import { main, type MainOptions, type ValidationReport } from "../scripts/validate-render";
+import {
+  main,
+  LOCAL_RULES,
+  RULE_REGISTRY,
+  unverifiedStatementsFor,
+  type MainOptions,
+  type ValidationReport,
+} from "../scripts/validate-render";
 
 const SPEC_PATH = resolve(__dirname, "../references/domain-md-spec.md");
 const SCHEMA_PATH = resolve(__dirname, "../references/domain-md.schema.json");
 const SOURCE_LOCK_PATH = resolve(__dirname, "../references/source-lock.json");
+const STATEMENTS_PATH = resolve(__dirname, "../references/domain-md-statements.json");
+const RULE_COVERAGE_PATH = resolve(__dirname, "../references/domain-md-rule-coverage.json");
+const VALIDATOR_PATH = resolve(__dirname, "../scripts/validate-render.ts");
+// Skill-local packaging and invocation checks. They are not domain.md conformance rules and carry no statements.
+const PACKAGE_CODES = new Set([
+  "author-placeholder",
+  "derived-class",
+  "derived-class-mismatch",
+  "derived-protocol-type",
+  "domain-file",
+  "expected-class-required",
+  "expected-protocol-required",
+  "expected-type-required",
+  "input-missing",
+  "list-failed",
+  "not-file",
+  "package-input",
+  "path-case-collision",
+  "protocol-type",
+  "read-failed",
+  "standalone-lineage",
+  "stat-failed",
+  "symlink",
+  "template-input",
+  "template-marker",
+  "template-marker-leaked",
+  "template-path",
+  "template-path-type",
+  "template-protocol",
+  "template-protocol-mismatch",
+  "template-suffix",
+  "template-suffix-leaked",
+  "template-type",
+  "template-type-mismatch",
+  "unsupported-file",
+  "unsupported-node",
+]);
 const GOVERNED_FIXTURE_PATH = resolve(__dirname, "fixtures/governed-project-domain.md");
 const PASSIVE_FIXTURE_PATH = resolve(__dirname, "fixtures/passive-domain.md");
 const EXPECTED_CLASS = "did:ixo:entity:protocol:verified-services";
@@ -86,12 +130,15 @@ async function fixture(path: string): Promise<string> {
   return readFile(path, "utf8");
 }
 
-test("bundled rc.3 artifacts match the exact merged source lock", async () => {
+test("bundled rc.4 artifacts match the pinned source lock", async () => {
   const sourceLock = JSON.parse(await readFile(SOURCE_LOCK_PATH, "utf8")) as {
     domain_md: {
       commit: string;
+      commit_status: string;
       specification: { version: string; sha256: string; bundled: boolean };
       schema: { id: string; sha256: string; bundled: boolean };
+      statements: { version: string; sha256: string; bundled: boolean };
+      rule_coverage: { version: string; sha256: string; bundled: boolean };
     };
     constitution_vocabulary: {
       commit: string;
@@ -100,16 +147,104 @@ test("bundled rc.3 artifacts match the exact merged source lock", async () => {
     };
   };
   const digest = (value: string): string => createHash("sha256").update(value).digest("hex");
-  assert.equal(sourceLock.domain_md.commit, "bc365f9fb282fb3438389e44c7e450b8168984a4");
+  assert.match(sourceLock.domain_md.commit, /^[0-9a-f]{40}$/);
+  assert.ok(["pull_request_head_unmerged", "merged"].includes(sourceLock.domain_md.commit_status));
   assert.equal(sourceLock.constitution_vocabulary.commit, "a85b26612e097f2004ca7ec5fdc67129d12f1038");
   assert.equal(sourceLock.domain_md.specification.bundled, true);
   assert.equal(sourceLock.domain_md.schema.bundled, true);
+  assert.equal(sourceLock.domain_md.statements.bundled, true);
+  assert.equal(sourceLock.domain_md.rule_coverage.bundled, true);
   assert.equal(sourceLock.constitution_vocabulary.bundled, false);
   assert.equal(sourceLock.constitution_vocabulary.verification, "upstream_provenance_only");
-  assert.equal(sourceLock.domain_md.specification.version, "1.0.0-rc.3");
-  assert.equal(sourceLock.domain_md.schema.id, "urn:ixo:domain-md:schema:1.0.0-rc.3");
+  assert.equal(sourceLock.domain_md.specification.version, "1.0.0-rc.4");
+  assert.equal(sourceLock.domain_md.statements.version, "1.0.0-rc.4");
+  assert.equal(sourceLock.domain_md.rule_coverage.version, "1.0.0-rc.4");
+  assert.equal(sourceLock.domain_md.schema.id, "urn:ixo:domain-md:schema:1.0.0-rc.4");
   assert.equal(digest(await readFile(SPEC_PATH, "utf8")), sourceLock.domain_md.specification.sha256);
   assert.equal(digest(await readFile(SCHEMA_PATH, "utf8")), sourceLock.domain_md.schema.sha256);
+  assert.equal(digest(await readFile(STATEMENTS_PATH, "utf8")), sourceLock.domain_md.statements.sha256);
+  assert.equal(digest(await readFile(RULE_COVERAGE_PATH, "utf8")), sourceLock.domain_md.rule_coverage.sha256);
+});
+
+test("every emitted domain.md code is a first-class registry rule and package codes stay separate", async () => {
+  const source = await readFile(VALIDATOR_PATH, "utf8");
+  const emitted = new Set(
+    [...source.matchAll(/addFinding\(\s*[A-Za-z]+,\s*(?:"(?:error|warning)"|[^,]+),\s*"([a-z0-9-]+)"/g)].map((match) => match[1]),
+  );
+  assert.ok(emitted.size > 40, `expected to find the emitted codes, found ${emitted.size}`);
+  const aliases = new Map<string, string>();
+  for (const rule of RULE_REGISTRY.values()) for (const alias of rule.aliases) aliases.set(alias, rule.code);
+  for (const code of emitted) {
+    assert.ok(!aliases.has(code), `${code} is a legacy alias of ${aliases.get(code)}; emit the registry code (DMD-223)`);
+    if (RULE_REGISTRY.has(code)) continue;
+    assert.ok(PACKAGE_CODES.has(code), `${code} is neither a registry rule nor a declared package check`);
+  }
+  for (const code of PACKAGE_CODES) {
+    assert.ok(!RULE_REGISTRY.has(code) && !aliases.has(code), `package code ${code} collides with the registry`);
+    assert.ok(emitted.has(code), `declared package code ${code} is never emitted`);
+  }
+  const emittedRegistryCodes = [...emitted].filter((code) => RULE_REGISTRY.has(code)).sort();
+  assert.deepEqual([...LOCAL_RULES].sort(), emittedRegistryCodes, "LOCAL_RULES must equal the registry codes this validator emits");
+});
+
+test("a manifest whose type does not match the domain type is reported", async () => {
+  const report = await validatePackage(
+    { "domain.md": (await fixture(GOVERNED_FIXTURE_PATH)).replace('manifest_type: "charter"', 'manifest_type: "dossier"') },
+    { mode: "derived", expectedProfile: "authoring_draft", expectedClass: EXPECTED_CLASS },
+  );
+  const finding = report.findings.find((item) => item.code === "manifest-type-mismatch");
+  assert.ok(finding, JSON.stringify(report.findings, null, 2));
+  assert.equal(finding.severity, "warning");
+  assert.ok(finding.statements.includes("DMD-084"));
+});
+
+test("statements enforced only by the upstream CLI are reported as unverified here", async () => {
+  const unverified = new Map(unverifiedStatementsFor("authoring_draft").map((item) => [item.id, item.coverage]));
+  assert.equal(unverified.get("DMD-206"), "upstream_only", "template-contract is enforced upstream only");
+  assert.equal(unverified.get("DMD-201"), "upstream_only", "network-policy is enforced upstream only");
+  assert.equal(unverified.get("DMD-225"), undefined, "missing-frontmatter is enforced locally");
+  assert.equal(unverified.get("DMD-084"), undefined, "manifest-type-mismatch is enforced locally");
+  for (const [id, coverage] of unverified) {
+    assert.ok(["runtime", "reading", "planned", "uncovered", "upstream_only"].includes(coverage), `${id}: ${coverage}`);
+  }
+});
+
+test("findings carry the statement identifiers their registry rule cites", async () => {
+  const report = await validateFixture((source) =>
+    source.replace(/\n    - \{ id: "description", role: "description"[^\n]*/, ""),
+  );
+  const finding = report.findings.find((item) => item.code === "missing-description-doc");
+  assert.ok(finding, JSON.stringify(report.findings, null, 2));
+  assert.equal(finding.rule_scope, "domain.md");
+  assert.deepEqual(finding.statements, RULE_REGISTRY.get("missing-description-doc")?.statements);
+  assert.ok(finding.statements.includes("DMD-073"));
+  const packageReport = await validatePackage({}, { mode: "derived", expectedClass: EXPECTED_CLASS });
+  for (const item of packageReport.findings.filter((entry) => entry.rule_scope === "package")) {
+    assert.deepEqual(item.statements, []);
+  }
+});
+
+test("reports list the statements static validation leaves unverified for the profile", async () => {
+  const report = await validateFixture();
+  assert.equal(report.spec_version, "1.0.0-rc.4");
+  assert.ok(report.unverified_statements.length > 0);
+  assert.ok(report.unverified_statements.every((item) => item.layer !== "runtime"), "authoring drafts have no runtime statements");
+  const persisted = unverifiedStatementsFor("persisted_draft").map((item) => item.id);
+  assert.ok(persisted.includes("DMD-010"), "persisted drafts must list CID verification");
+  const runtime = unverifiedStatementsFor("runtime");
+  assert.ok(runtime.length > persisted.length);
+  assert.ok(runtime.every((item) => item.coverage !== "implemented"));
+});
+
+test("a scope source missing from the conflict order is reported as source-authority", async () => {
+  const report = await validateFixture((source) =>
+    source.replace('{ fact: "controller", sources: [ "protocol_state"', '{ fact: "controller", sources: [ "not_a_source", "protocol_state"'),
+  );
+  assert.ok(
+    report.findings.some((item) => item.code === "source-authority" && item.statements.includes("DMD-226")),
+    JSON.stringify(report.findings, null, 2),
+  );
+  assert.ok(!report.findings.some((item) => item.code === "unscoped-authority-conflict"));
 });
 
 test("the normative minimal example passes static conformance", async () => {
@@ -128,7 +263,7 @@ test("the merged governed constitutional fixture passes derived validation", asy
     },
   );
   assert.equal(report.ok, true, JSON.stringify(report.findings, null, 2));
-  assert.equal(report.validator_version, "1.0.0-rc.3");
+  assert.equal(report.validator_version, "1.0.0-rc.4");
 });
 
 test("Oracle Capsule bindings require a CIDv1 raw sha2-256 manifest identity", async () => {
