@@ -1,0 +1,19 @@
+# Author the instructions page
+
+Write one plain-language Flow document. Put the instructions immediately before the corresponding action blocks. Use the user's working language. Prefer short verbs, concrete evidence and a single next action. Keep buttons and headings brief. Test the reading level with a representative user. Keep internal rules, secrets and personal data out of public instructions.
+
+Start with the intended result, who can participate, what to have ready, expected time, cost ceiling, signatures and support contact. Explain who can read the report. Include the commissioner, respondent and reviewer routes. Name automatic work and its observable result so users do not repeat it manually.
+
+Derive a **local mapping** from the authoritative manifest and generated plan. Reuse the exact stable IDs and registry capability names. See [the abbreviated example](../examples/testing.json). The example uses an illustrative skill ID and audiences. Resolve an installed skill and verify its contract before use. This file is a documentation projection, never a second workflow definition. Include every executable capability exactly once, even on optional branches. Document service observations in the associated step's success or recovery guidance.
+
+- Give each step an `id`, `can`, `role`, `label`, `do`, `success` and `recover`. Set `aud` to the expected DID list from the approved manifest or `null` for an intentionally unassigned action. Check any dynamic role resolution and effective grants separately. Use the runtime `can` value (`agent/invoke` for registry type `qi/agent.invoke`). For agent steps add the actual `skillId`. Use specific actions such as “Choose the build and review the three tasks” instead of “Configure this step”.
+- Run the helper with `--page` and save the output in the release workspace. Edit the guidance in the mapping for clarity and regenerate. Keep one level-two heading per step and one for the closing section. The helper checks the mapped wording and placement. Use deeper headings for supplementary notes. Keep each local marker such as `[action:submit-report]` with its corresponding instruction. The marker is a local check convention. It is not a Portal action syntax or a URL.
+- Export the complete BaseUcanFlow plan from `read_flow` into a JSON file with `capabilities`. Run the second command in SKILL.md against the edited Markdown and the readback. For an agent action the helper expects the resolved skill ID in `nb.capsuleReference`. Resolve host-specific representations explicitly before checking.
+- Replace markers in the rendered document with native action blocks or supported references to those blocks. Never expose raw markers. Use the host's document editor, preserve block identity, and verify the action target in the template and cloned instance. Do not invent deep links. A text-only platform must hand this step to the editor and wait for readback.
+- End with how to verify acceptance, payment or acknowledgement, how to request a review and where to retrieve results. Include a tested recovery action for absent credentials, missing evidence and stale state. Never advise a second submission when the first result is unknown.
+
+## Two contrasting briefs
+
+**Software usability.** Ask a first-time user to give a colleague access to a new Space without naming a particular button. Capture device, build, steps and outcomes. A successful test can contain zero bugs. Group reproducible problems with source IDs for the engineering recipient.
+
+**Translation.** Ask a fluent speaker to translate a notice for parents reading on phones. Provide the approved glossary, intended reading level and permitted file types. Preserve deadlines, amounts and contact information. Ask an independent reviewer to resolve ambiguous terminology. Do not require device screenshots or a bug report.
