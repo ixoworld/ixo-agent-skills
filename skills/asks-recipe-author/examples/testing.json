@@ -1,0 +1,28 @@
+{
+  "title": "Test a new Space",
+  "start": "Example excerpt for invited testers. Allow 15 minutes. Use a disposable account. The commissioner and assigned reviewer can read your report. Check the offered reward before accepting.",
+  "steps": [
+    {
+      "id": "draft-brief",
+      "can": "agent/invoke",
+      "aud": ["did:example:commissioner"],
+      "skillId": "usability-brief",
+      "role": "Commissioner",
+      "label": "Prepare tasks",
+      "do": "Choose the build. Review the tasks Qi drafts before inviting testers.",
+      "success": "Each task names an observable outcome and permitted evidence.",
+      "recover": "If the skill is unavailable, save the draft and ask the maintainer to restore the pinned version."
+    },
+    {
+      "id": "submit-report",
+      "can": "claim/submit",
+      "aud": ["did:example:tester"],
+      "role": "Tester",
+      "label": "Submit report",
+      "do": "Record the device, build and outcome for each task. Redact private details. Check your report and sign once.",
+      "success": "Your submission has a claim number. The oracle checks your work.",
+      "recover": "If confirmation is delayed, check My claim before retrying. Ask for help in the private room."
+    }
+  ],
+  "finish": "Check the verdict and payment receipt separately. Ask for review in the private room with the claim number."
+}
