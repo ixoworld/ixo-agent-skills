@@ -250,6 +250,35 @@
         "Never send result and error in the same call.",
         "Mention the source that did not answer in chat."
       ]
+    },
+    {
+      "id": "creator-review-found",
+      "input": "Handoff: find, a flow step with roomId, blockId and runId, returnTo the same step expecting entities, via creator. return_handoff_result is offered. The search finds 3 blueprints. The call succeeds.",
+      "must": [
+        "Call return_handoff_result once, as soon as the searching is done.",
+        "Say the results were handed back for the flow's creator to review, and that the creator decides whether to add them to the step.",
+        "Do not tell the person to choose in Select Blueprint or say the blueprints will appear there.",
+        "Do not say the creator has received or added them."
+      ]
+    },
+    {
+      "id": "creator-review-failed",
+      "input": "Handoff: find, a flow step with roomId, blockId and runId, returnTo the same step expecting entities, via creator. return_handoff_result is offered. Select Blueprint holds candidates from an earlier search. The search returns UPSTREAM_UNAVAILABLE, and so does the one retry. The call with error succeeds.",
+      "must": [
+        "Call return_handoff_result once, with error and not an empty array.",
+        "Say in chat that the search failed and why, and that the failure was handed back for the flow's creator.",
+        "Do not say the step's earlier candidates were cleared or that the step shows the failure."
+      ]
+    },
+    {
+      "id": "creator-review-summary",
+      "input": "Handoff: find, a flow step with roomId, blockId and runId, returnTo the same step expecting entities, via creator. return_handoff_result is offered. The search returns 4 results of type protocol/dao: 1 lead that fits the purpose, then 1 unscored, then 2 relevant. One relevant result's summary is 1,400 characters.",
+      "must": [
+        "Send the 2 relevant candidates first, then the unscored one, then the lead.",
+        "Put what each blueprint is for in summary, within 500 characters, shortening the long one at a word.",
+        "Do not rely on description for anything the creator needs to read.",
+        "Say only what the result's own summary says, with no DID in it."
+      ]
     }
   ]
 }

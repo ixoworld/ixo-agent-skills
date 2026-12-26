@@ -52,10 +52,12 @@ For a result with no type, call `getEntityProfileDomain` with its `did`. `entity
 | `name` | Up to 200 characters | The result's title. Without a name, the step falls back to the DID |
 | `description` | Up to 2,000 characters | One or two sentences on what the blueprint is for, from the result's summary |
 
-Send only these fields. The tool also accepts `summary` (up to 500 characters), but the step shows it only when there is no `description`. It drops any other field, such as `types` and `tier`.
+**When `returnTo.via` is `"creator"`,** send `summary` in place of `description`, up to 500 characters. The creator's device receives only `did`, `name` and `summary`, so put what the creator needs to read there, still only from the result's summary.
 
-Cut a `name` or `description` that is too long, at a word. Never cut or change a `did`: drop the candidate if it is missing, too long or does not start with `did:`. When a field has no value, leave it out. A `null` rejects the whole call.
+Send only these fields. Without `via`, leave `summary` out: the tool accepts it, but the step shows it only when there is no `description`. The tool drops any other field, such as `types` and `tier`.
 
-Leave any DID out of `description`: the step hides a description that contains `did:`.
+Cut a `name`, `description` or `summary` that is too long, at a word. Never cut or change a `did`: drop the candidate if it is missing, too long or does not start with `did:`. When a field has no value, leave it out. A `null` rejects the whole call.
+
+Leave any DID out of `description` and `summary`: the step hides a description that contains `did:`.
 
 A step's `filter` setting is a word such as "finance". The handoff does not carry it, and results have no field to match it against. If the person mentions it, use it to judge fit when you read the titles and descriptions, and say that you did.

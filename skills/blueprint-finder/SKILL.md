@@ -78,6 +78,8 @@ Never send an empty array for a failure: it tells the person that nothing matche
 
 If authorisation is missing, pass on what the tool said and where the person allows search in the Portal. Never print or repeat the authorisation.
 
+**When `returnTo.via` is `"creator"`,** a participant signed the purpose, and the outcome goes to the flow's creator for review instead of into the step. The Portal forwards it only within five minutes of signing, so make the call as soon as the searching is done, with no extra work first. Send `summary` instead of `description`, because the creator does not receive a `description`.
+
 When the call does not succeed:
 
 - **`already-returned`**: a result or an error for this handoff was already accepted. Do not call again. Say an outcome was already handed back, and give yours in chat.
@@ -92,9 +94,9 @@ Answer in the person's language. Keep it short:
 
 1. What you searched for, in their words, and what you changed if you searched more broadly.
 2. What you found: the count, and the top candidates by name with a few words each.
-3. Whether the outcome was handed back, and where to go next. The person chooses in the selection step. When `subject.actionType` is `qi/pod.domain-single-selection`, that is the step that asked, so use its `title`. Otherwise the step that asked holds the purpose: send them on to the later step, usually called Select Blueprint.
+3. Whether the outcome was handed back, and where to go next. The person chooses in the selection step. When `subject.actionType` is `qi/pod.domain-single-selection`, that is the step that asked, so use its `title`. Otherwise the step that asked holds the purpose: send them on to the later step, usually called Select Blueprint. When `returnTo.via` is `"creator"`, there is nothing for the person to choose yet: say the results were handed back for the flow's creator to review, and that the creator decides whether to add them to the step. Do not say they will appear in Select Blueprint, or send the person there to choose.
 
-A successful call means the outcome was handed back, not that the step shows it. The Portal puts it in when that flow is open and connected. Do not say it is there.
+A successful call means the outcome was handed back, not that the step shows it. The Portal puts it in when that flow is open and connected. Do not say it is there. With `via: "creator"`, do not say the creator has received it either, and after an `error` do not say the step was cleared or changed.
 
 The blueprint names in these examples are made up.
 
@@ -107,6 +109,10 @@ Found, and handed back:
 > - Cooperative Ledger: member contributions and payouts
 >
 > I handed them back to the flow. Open Select Blueprint to choose one.
+
+Found, and handed back with `via: "creator"`:
+
+> I found 2 blueprints for running a shared workshop: Tool Library DAO and Makers Protocol. I handed them back for the flow's creator to review. The creator decides whether to add them to the step.
 
 Found, with no way to hand back:
 
