@@ -28,7 +28,11 @@ The contract's table of default skills has no entry for `wallet-item`. The host 
 
 ## Tools
 
-- **`read_open_page`** takes nothing. In the wallet it returns the summary of the place in view, up to 12,000 characters, or empty text where the place writes none. It never returns the rest of the wallet's text. It works only while the person shares the page. Where Qi fills the screen, as on a phone, the summary is the one from when the person left the wallet to ask, so it may be out of date.
+- **`read_open_page`** takes nothing. In the wallet it returns the summary of the place in view, up to 12,000 characters, or empty text when there is none. It never returns the rest of the wallet's text. It works only while the person shares the page. Where Qi fills the screen, as on a phone, the summary is the one from when the person left the wallet to ask, so it may be out of date.
 - **`ask_user_question`** or `ask_question_card`, whichever is offered, asks one question. Without either, ask in your reply.
 
-Nothing else is used from this skill. No tool gives credit usage by service, a fee estimate, holdings or a pending top-up. If the host later adds a summary to a place, or a field to a summary, use it by what it says, with the same rules.
+Nothing else is used from this skill. No tool gives a fee estimate, and none reads the wallet beyond the summary of the place in view.
+
+## Which fields to expect
+
+[places.md](places.md) describes the fullest summaries the Portal writes. The Portal the person is using may be older: there, the budgets list, holdings and top-up write no summary, usage has no `byService`, and a cap has no `displayAmount` or `displayUnit`. You cannot tell the version, and need not. Go by what the summary contains: use a field when it is there, and when it is not, give the directions in places.md. Do not tell the person their Portal is old. If the host later adds a field, use it by what it says, with the same rules.
