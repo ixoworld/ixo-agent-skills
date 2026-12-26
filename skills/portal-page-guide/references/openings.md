@@ -2,11 +2,11 @@
 
 Look up the state first, then the kind. The examples show the shape only: their page names and details are made up, so never reuse them. Write in the person's language.
 
-This file describes kinds of page, not the Portal's actual pages. What a particular page offers comes from the host or from reading it.
+This file describes kinds of page, not the Portal's actual pages. What a particular page offers comes from reading it.
 
 ## Which kind
 
-Use the kind the host supplies. Without one, use the title, the address and the text, and do not tell the person your guess.
+The handoff does not carry a kind. Work it out from the title, the address and, where you read the page, its text, and do not tell the person your guess. If the handoff's `context` holds a kind the host added, use it.
 
 - **To do:** things waiting for this person.
 - **Chat:** a conversation or a thread.
@@ -16,6 +16,16 @@ Use the kind the host supplies. Without one, use the title, the address and the 
 - **Settings:** choices about an account, a space or a device.
 
 An embedded app counts as an Item whose content you cannot read. Name it, say you cannot see inside it, and ask what they need.
+
+## Which state
+
+The handoff does not carry a state either. If `context` holds one the host added, use it. Otherwise take it from your one read:
+
+- **Empty:** the text says there is nothing here.
+- **Failed to load:** the text says it did not load.
+- **Ready:** anything else you could read.
+
+For a Chat you do not read first, so open it as ready. If the read gave you no text, you do not know the state: see "Three things look like an empty page and are not".
 
 ## Ready
 
@@ -52,7 +62,7 @@ An embedded app counts as an Item whose content you cannot read. Name it, say yo
 - **Line:** what it is, by title, and its state.
 - **Read first:** yes.
 - **Offers:** explain it; what you can do with it; what happens next.
-- Offer "what you can do with it" only when the page or the host shows actions. Offer "what happens next" only when the page gives you something to go on.
+- Offer "what you can do with it" only when the page shows actions. Offer "what happens next" only when the page gives you something to go on.
 
 ### Steps
 
@@ -76,11 +86,11 @@ The person probably pressed the button on the empty page itself. Say, in the ope
 1. that it is empty;
 2. what belongs here;
 3. how the first one arrives, and who or what makes that happen;
-4. the page's main action by name, if you have read it there or the host listed it.
+4. the page's main action by name, if you have read it there.
 
 Then make one offer, or none, that helps the first one arrive. Do not offer to find, sort or explain things in an empty list.
 
-Take these from the page's own words, the host, or a tool. The page often has a sentence saying what will appear. If nothing says how the first one arrives, say what belongs here and that the page does not say how it is added, then ask what they were expecting to see. Do not make up a route.
+Take these from the page's own words or a tool. The page often has a sentence saying what will appear. If nothing says how the first one arrives, say what belongs here and that the page does not say how it is added, then ask what they were expecting to see. Do not make up a route.
 
 > Reminders is empty. A reminder appears here when someone sets one on a Topic you share. To make the first one, open a Topic and use Remind me. I can help you pick a Topic.
 
@@ -99,7 +109,7 @@ Three things look like an empty page and are not:
 - **A read that returns no text.** You could not see the page. It may be an embedded app, or still loading. Do not call it empty.
 - **A page that did not load.** Use the next section.
 
-Without a state from the host, call a page empty only when its text says so.
+Unless `context` gives a state, call a page empty only when its text says so.
 
 ## Failed to load
 
