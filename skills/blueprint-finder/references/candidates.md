@@ -58,4 +58,4 @@ Cut a `name` or `description` that is too long, at a word. Never cut or change a
 
 Leave any DID out of `description`: the step hides a description that contains `did:`.
 
-A step's `filter` setting is a word such as "finance". Results have no field to match it against. Use it to judge fit when you read the titles and descriptions, and say that you did.
+A step's `filter` setting is a word such as "finance". The handoff does not carry it, and results have no field to match it against. If the person mentions it, use it to judge fit when you read the titles and descriptions, and say that you did.

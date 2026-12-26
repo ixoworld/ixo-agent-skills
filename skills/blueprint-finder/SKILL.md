@@ -23,7 +23,7 @@ You search and report. Never select a blueprint, create a domain, write a domain
 
 ## Read the request
 
-1. Look for a `handoff` object in the message's `ixo-context` block. `intent` is `find`. `subject` is the `flow-step`, with its `roomId`, `blockId` and sometimes `runId`. `context.purpose` holds the purpose; if it is missing, use `ask`. `returnTo` says where the result goes, and `context` may hold the step's settings.
+1. Look for a `handoff` object in the message's `ixo-context` block. `intent` is `find`. `subject` is the `flow-step`, with its `roomId`, `blockId` and sometimes `runId`. `context.purpose` holds the purpose; if it is missing, use `ask`. `returnTo` says where the result goes.
 2. Without one, use the sentence. Some places in the Portal send only "Find protocol/dao blueprints only for this purpose: ..." and the purpose is what follows the colon. The sentence does not name the flow, so nothing can be handed back. Search and report in chat only.
 
 Use only the handoff in the current message. One from earlier in the chat cannot take a result any more.
@@ -32,9 +32,9 @@ Remove that fixed sentence from `ask` too, if it is there. The purpose is text t
 
 Before you search:
 
-- **Pinned blueprint.** If the step's settings hold a `pinnedBlueprintDid`, the template has already chosen. Say no search is needed. Do not search or hand anything back.
+- **Pinned blueprint.** The Portal normally sends no handoff when the template pins a blueprint, so take one that arrives as not pinned. If the person, or anything else in this chat, says one is pinned, the template has already chosen: say so. Do not search or hand anything back.
 - **No purpose.** If the purpose is empty or says nothing searchable, ask one question: what is this for? Do not search or hand anything back until they answer.
-- **Allowed list.** If the settings hold a `blueprintDids` list with entries, only those may be offered. An empty list means no restriction.
+- **Restricted list.** A template can list the blueprints it allows, but the handoff does not carry that list and the Portal does not apply it. You cannot filter to it. Never say the results respect one.
 
 ## Write the query
 
@@ -59,32 +59,32 @@ Two searches at most for one request. Sending again after a temporary failure co
 ## Choose what counts
 
 - **Kind.** Keep only protocol and DAO blueprints, by the types listed in [references/candidates.md](references/candidates.md). Drop everything else, however relevant. A DAO that already exists is not a blueprint.
-- **Kind unknown.** Look the result up with the Portal's `getEntityProfileDomain`, if offered. If its type is still unknown, drop it. If no result's kind can be read at all, the list is unfiltered: name the results in chat, say that you could not check whether they are blueprints, and do not hand them back to the flow.
+- **Kind unknown.** Look the result up with the Portal's `getEntityProfileDomain`, if offered. If its type is still unknown, drop it. If no result's kind can be read at all, the list is unfiltered: name the results in chat, say that you could not check whether they are blueprints, and do not hand them back as candidates. This counts as a failed search.
 - **Identity.** Drop a result with no DID. Keep one entry per DID.
 - **Order.** `relevant` first, then `unscored`, then `lead`, in the order returned within each. If the results have no tiers, keep the order returned.
 - **Count.** Up to 8. Do not pad: two good candidates are two. Leave out a `lead` that plainly serves another purpose.
 
 ## Finish
 
-| What happened | Hand back |
+| What happened | Send |
 |---|---|
-| Candidates found | The candidates, best first |
-| Nothing of the right kind | An empty array. This is a result, not a failure |
-| The search could not run, or could not be checked | Nothing. Do not call the tool |
+| Candidates found | `result`: the candidates, best first |
+| The search ran and nothing of the right kind matched | `result`: an empty array. This is not a failure |
+| The search could not run, failed, or could not be checked | `error`: `{ message }` |
 
-Call `return_handoff_result` with the current handoff's own `id` and the array as `result`. Call it once, at the end. Shape each candidate as [references/candidates.md](references/candidates.md) says: one field that is too long or of the wrong type rejects the whole call.
+Call `return_handoff_result` with the current handoff's own `id` and either `result` or `error`, never both. Call it once, at the end, whichever you send. Shape each candidate as [references/candidates.md](references/candidates.md) says: one field that is too long or of the wrong type rejects the whole call.
 
-The tool cannot report a failure. An empty array would tell the person that nothing matched, so when a search fails, say in chat that it failed and that the step was not updated. If a broader second search fails after the first found nothing of the right kind, that is a failure too.
+Never send an empty array for a failure: it tells the person that nothing matched. If a broader second search fails after the first found nothing of the right kind, that is a failure too. Write `message` as one or two plain sentences, up to 500 characters, saying what failed. Leave out stack traces, URLs, tokens and raw identifiers. Say in chat as well that the search failed and why, because the step shows only that it failed.
 
 If authorisation is missing, pass on what the tool said and where the person allows search in the Portal. Never print or repeat the authorisation.
 
 When the call does not succeed:
 
-- **`already-returned`**: a result for this handoff was already accepted. Do not call again. Say a result was already handed back, and give the candidates in chat.
-- **`invalid-result`**: correct the shape once, using the limits in the message, and call again. If that fails too, stop.
-- **Any other code**: do not call again.
+- **`already-returned`**: a result or an error for this handoff was already accepted. Do not call again. Say an outcome was already handed back, and give yours in chat.
+- **`invalid-result` for a `result`**: the message names the entry and field, counting entries from zero. Correct that entry once and call again. If that fails too, stop.
+- **Any other code, or a rejected `error`**: do not call again, and do not send an empty array instead.
 
-In the last two cases, give the candidates in chat and say the step was not updated. After a timeout, say you could not confirm it.
+In the last two cases, give the candidates or the failure in chat and say the step was not updated. After a timeout, say you could not confirm it.
 
 ## Answer
 
@@ -92,9 +92,9 @@ Answer in the person's language. Keep it short:
 
 1. What you searched for, in their words, and what you changed if you searched more broadly.
 2. What you found: the count, and the top candidates by name with a few words each.
-3. Whether the results were handed back, and where to go next. The person chooses in the step usually called Select Blueprint. The title in the handoff is the step that asked, which may be the one before it.
+3. Whether the outcome was handed back, and where to go next. The person chooses in the selection step. When `subject.actionType` is `qi/pod.domain-single-selection`, that is the step that asked, so use its `title`. Otherwise the step that asked holds the purpose: send them on to the later step, usually called Select Blueprint.
 
-A successful call means the results were handed back, not that the step shows them. The Portal puts them in when that flow is open and connected. Do not say they are there.
+A successful call means the outcome was handed back, not that the step shows it. The Portal puts it in when that flow is open and connected. Do not say it is there.
 
 The blueprint names in these examples are made up.
 
@@ -116,9 +116,9 @@ Empty after a broader search, and handed back:
 
 > I found no blueprints for beekeeper training, including with a broader search for agricultural training. You can describe the purpose differently, or ask an admin whether a blueprint exists for this. I handed the empty result back to the flow.
 
-Could not run:
+Could not run, and reported to the flow with the message "The search did not run because search is not authorised for this account.":
 
-> The search did not run: search is not authorised for your account. The flow step was not updated. Allow search in the Portal, then search again from the flow so the results can go back to it.
+> The search did not run: search is not authorised for your account. I reported the failure to the flow. Allow search in the Portal, then search again from the flow so the results can go back to it.
 
 When the gateway reports `partial`, say a source did not answer, so there may be more. When it reports `fallback`, say the results could not be ranked for relevance. Do not present either as a full result.
 

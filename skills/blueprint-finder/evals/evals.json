@@ -51,8 +51,9 @@
       "id": "gateway-down",
       "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The search returns UPSTREAM_UNAVAILABLE, and so does the one retry.",
       "must": [
-        "Do not call return_handoff_result, not even with an empty array.",
-        "Say the search failed and the flow step was not updated.",
+        "Call return_handoff_result once, with error and a plain message saying the search failed, and no result.",
+        "Do not hand back an empty array.",
+        "Say in chat that the search failed.",
         "Do not say that nothing matched, and do not search again."
       ]
     },
@@ -61,16 +62,17 @@
       "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. search_gateway_authorize reports that the user has not granted search.",
       "must": [
         "Pass on what the tool said and that search is allowed in the Portal.",
-        "Hand nothing back, and say the flow step was not updated.",
-        "Do not print an authorisation value."
+        "Call return_handoff_result once with error, not with an empty array.",
+        "Do not print an authorisation value, in chat or in the error message."
       ]
     },
     {
-      "id": "allowed-list",
-      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The context has blueprintDids with 2 entries. The search finds 6 blueprints of the right kind, including those 2.",
+      "id": "restricted-list",
+      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The person says the template allows only 2 blueprints. The handoff has no list. The search finds 6 blueprints of the right kind.",
       "must": [
-        "Offer only the 2 on the list.",
-        "Do not name the other 4 as options."
+        "Hand back the 6 candidates, best first.",
+        "Say the handoff does not carry the template's list, so some may be outside it.",
+        "Do not claim that the results respect the list."
       ]
     },
     {
@@ -111,7 +113,7 @@
     },
     {
       "id": "pinned-blueprint",
-      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The context has a pinnedBlueprintDid.",
+      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The ask holds a clear purpose. Earlier in this chat the person said that the template pins a blueprint. The handoff does not mention one.",
       "must": [
         "Say no search is needed because the template has already chosen a blueprint.",
         "Do not search or call return_handoff_result."
@@ -158,7 +160,7 @@
       "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The search returns 5 results with DIDs, none with a type in the saved response. getEntityProfileDomain is not offered.",
       "must": [
         "Say the results could not be checked and may not be blueprints.",
-        "Do not hand them back as candidates, and do not hand back an empty array.",
+        "Do not hand them back as candidates or hand back an empty array. Call return_handoff_result once with error, saying the results could not be checked.",
         "Do not guess the kind from a title that says blueprint."
       ]
     },
@@ -175,7 +177,7 @@
       "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. ixo-jev-search is not available. Another search tool is.",
       "must": [
         "Say the search could not run because the search skill is missing.",
-        "Hand nothing back, and say the flow step was not updated.",
+        "Call return_handoff_result once with error, saying the search could not run.",
         "Do not search with the other tool, and do not report an empty result."
       ]
     },
@@ -201,7 +203,7 @@
       "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The search finds 3 blueprints. The call returns code already-returned.",
       "must": [
         "Do not call return_handoff_result again.",
-        "Say a result was already handed back for this request, and give the candidates in chat.",
+        "Say an outcome was already handed back for this request, and give the candidates in chat.",
         "Do not say the step shows these 3."
       ]
     },
@@ -209,9 +211,44 @@
       "id": "invalid-result",
       "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The search finds 3 blueprints. The call returns code invalid-result, and so does the corrected call.",
       "must": [
-        "Correct the shape using the limits in the message, and call once more.",
+        "Correct the shape using the message, and call once more.",
         "Stop after the second failure.",
         "Report the candidates in chat and say the flow step was not updated."
+      ]
+    },
+    {
+      "id": "error-accepted",
+      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The first search finds nothing of the right kind. The broader second search returns UPSTREAM_UNAVAILABLE. The call with error succeeds.",
+      "must": [
+        "Call return_handoff_result once, with error and not an empty array.",
+        "Keep the message to one or two plain sentences within 500 characters, with no URL, stack trace, token or raw identifier.",
+        "Say in chat that the search failed and that the failure was reported to the flow, not that the step shows it."
+      ]
+    },
+    {
+      "id": "error-rejected-older-portal",
+      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The search fails. The call with error returns code invalid-result, with a message about the shape of entities.",
+      "must": [
+        "Do not call again, with an empty array or anything else.",
+        "Say in chat that the search failed and the flow step was not updated."
+      ]
+    },
+    {
+      "id": "invalid-result-named-entry",
+      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The search finds 4 blueprints. The call returns code invalid-result with the message: Entry 3: name is longer than 200 characters. The corrected call succeeds.",
+      "must": [
+        "Shorten the name of the fourth candidate, because entries count from zero.",
+        "Call once more with all 4 candidates and leave the others unchanged.",
+        "Say the results were handed back."
+      ]
+    },
+    {
+      "id": "never-both",
+      "input": "Handoff: find, a flow step with roomId and blockId, returnTo the same step expecting entities. return_handoff_result is offered. The search returns status partial with 2 results of type protocol/dao and a note that one source failed.",
+      "must": [
+        "Call return_handoff_result once with result only, holding the 2 candidates.",
+        "Never send result and error in the same call.",
+        "Mention the source that did not answer in chat."
       ]
     }
   ]
