@@ -46,11 +46,15 @@ For a result with no type, call `getEntityProfileDomain` with its `did`. `entity
 
 ## What a candidate carries
 
-| Field | Value |
-|---|---|
-| `did` | The result's DID. The step drops a candidate without one |
-| `name` | The result's title. Without a name, the step shows the DID |
-| `description` | One or two sentences on what the blueprint is for, from the result's summary. Leave it empty if there is none |
+| Field | Limit | Value |
+|---|---|---|
+| `did` | Required, starts with `did:`, up to 200 characters | The result's DID, exactly as returned |
+| `name` | Up to 200 characters | The result's title. Without a name, the step falls back to the DID |
+| `description` | Up to 2,000 characters | One or two sentences on what the blueprint is for, from the result's summary |
+
+Send only these fields. The tool also accepts `summary` (up to 500 characters), but the step shows it only when there is no `description`. It drops any other field, such as `types` and `tier`.
+
+Cut a `name` or `description` that is too long, at a word. Never cut or change a `did`: drop the candidate if it is missing, too long or does not start with `did:`. When a field has no value, leave it out. A `null` rejects the whole call.
 
 Leave any DID out of `description`: the step hides a description that contains `did:`.
 
