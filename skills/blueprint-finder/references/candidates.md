@@ -1,0 +1,57 @@
+# Candidates
+
+How to read the kind of a search result, and what a candidate carries.
+
+## Read the saved response
+
+`ixo-jev-search` prints a summary without the kind of each result, and shortens long titles and descriptions. It saves the full gateway response at the path it prints as `savedTo`. Read that file. Replace `<savedTo>` and keep the quotes:
+
+```bash
+node -e '
+const { response } = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+console.log(JSON.stringify(response.results.filter((r) => r.disclosure !== "redacted").map((r) => ({
+  did: r.identity?.did ?? null,
+  name: r.title,
+  types: [...new Set([r.metadata?.domainType, ...(r.metadata?.labels ?? [])].filter(Boolean))],
+  tier: r.ranking?.relevanceTier ?? null,
+  description: r.summary ?? ""
+})), null, 2));
+' '<savedTo>'
+```
+
+For a result from the domain indexer, `metadata.labels` lists the entity's types. `metadata.domainType` is set only when there is exactly one. A result can have neither, and then its kind is unknown.
+
+## Types that count
+
+Keep a result when any of its types is in this table. Ignore letter case.
+
+| Type | What it is |
+|---|---|
+| `protocol/dao` | A blueprint for a DAO. Some indexer documentation writes it `dao/protocol`; accept both |
+| `protocol/pod` | A blueprint for a POD, which is a kind of DAO |
+
+Everything else is dropped. Three groups are easy to mistake:
+
+- `dao`, `dao/pod`, `pod` and `organization` are organisations that already exist, not blueprints for one.
+- `protocol/project`, `protocol/design`, `protocol/deed`, `protocol/oracle`, `protocol/verifiableClaim` and `protocol/verifiableCredential` are blueprints for something other than a DAO.
+- `protocol/claim`, `protocol/topic`, `protocol/flow` and `protocol/impact` are not blueprints for a domain.
+
+Judge by type, never by a title or summary that contains the word "blueprint". The Portal also shows its own names for these types, which each portal can change, so do not match on display names.
+
+## Look one up
+
+For a result with no type, call `getEntityProfileDomain` with its `did`. `entityType` is the type recorded on the chain. If `error` is set, the kind is still unknown. Look up only results that would otherwise make the list.
+
+`findEntity` is not a substitute. It takes a name, and searches only what this session has loaded and the person's bookmarks. `getOntology` returns display names for types and says nothing about one entity.
+
+## What a candidate carries
+
+| Field | Value |
+|---|---|
+| `did` | The result's DID. The step drops a candidate without one |
+| `name` | The result's title. Without a name, the step shows the DID |
+| `description` | One or two sentences on what the blueprint is for, from the result's summary. Leave it empty if there is none |
+
+Leave any DID out of `description`: the step hides a description that contains `did:`.
+
+A step's `filter` setting is a word such as "finance". Results have no field to match it against. Use it to judge fit when you read the titles and descriptions, and say that you did.
