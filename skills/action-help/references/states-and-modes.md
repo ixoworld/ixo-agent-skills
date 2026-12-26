@@ -1,22 +1,58 @@
 # States and modes
 
-Portal names an action's state in several ways. Use this file to choose a starting mode and to judge what a state proves. A state name in a handoff or a sentence is where the action stood when the person asked. Read the current state before you state an outcome.
+The Portal names where an action stands in several ways. Use this file to choose a starting mode and to judge what a stage or state proves. A stage in a handoff or a sentence is where the action stood when the person asked. Read the current state before you state an outcome.
 
-## Starting mode
+## Starting mode from a handoff
 
-| Mode | Flow step state | Topic action stage |
+`intent` and `stage` arrive together, and `stage` is optional. The Portal has its own sentence for these pairs:
+
+| `intent` | `stage` | The person asks to | Mode |
+|---|---|---|---|
+| `explain` | `details` | Be walked through the details | Explain |
+| `explain` | `invalid` | Check what needs correcting | Prepare |
+| `prepare` | `review` | Review the action before it runs | Prepare |
+| `prepare` | `collectionSetup` | Set up the collection it needs | Prepare |
+| `verify` | `verify` | Verify what went through | Verify |
+| `recover` | `failed` | Check why it failed and whether it went through | Recover |
+| `receipt` | `lookup` | Look up the receipt | Receipt |
+| `receipt` | `receipt` | Read the receipt | Receipt |
+
+For any other pair, or no `stage`, start from `intent` and let what you read decide.
+
+## What a handoff stage proves
+
+No stage proves an outcome.
+
+| `stage` | Meaning | Outcome |
 |---|---|---|
-| Explain | `idle`, `pending`, `cancelled` | `explain` |
-| Prepare | `awaiting_human` | `details`, `invalid`, `review`, `lookup`, `collectionSetup` |
-| Verify | `running`, `retry_scheduled`, `awaiting_readback`, `needs_verification` | `verify` |
-| Recover | `failed` | `failed` |
-| Receipt | `completed` | `receipt` |
+| `details`, `invalid`, `review` | Before a run: the details, something to correct, or a last check | Not run, as far as the page knew. If the page shows an earlier attempt, check that attempt |
+| `collectionSetup` | Before a run: the action needs a claim collection first | Not run. Explain what is needed, and leave creating it to the person |
+| `verify` | It may have run, and the result needs checking | Cannot tell until you read the result |
+| `failed` | An attempt ended in an error | Cannot tell from the stage alone. No effect only if you read that it was refused or stopped before it was sent |
+| `lookup` | The receipt still has to be found | Cannot tell until you read a receipt or result |
+| `receipt` | There is said to be a receipt to read | Took effect only if you can read the receipt or result |
 
-If the handoff's `intent` and `stage` disagree, start from `intent` and let what you read decide. For a state that is not listed, start in Explain if the action has clearly not been run, and in Verify otherwise.
+## Starting mode without a handoff
 
-Today's fixed sentences map the same way: "Explain this action" is Explain, "Guide me through the fields" and "Help me correct the fields" are Prepare, "Help me verify" is Verify, "check what went wrong" and "check why it failed" are Recover, and "understand the receipt" is Receipt. The person may be reading Portal in another language, so go by meaning.
+The action buttons still send fixed sentences. They map by meaning, because the person may be reading the Portal in another language.
+
+| Sentence | Mode |
+|---|---|
+| "Explain this action" | Explain |
+| "Guide me through the fields", "Help me correct the fields", "Explain what to check before confirming" | Prepare |
+| "Help me verify" | Verify |
+| "check what went wrong", "check why it failed", "what happened to", "resolve the failed action" | Recover |
+| "understand the receipt", "check whether the receipt reached this topic" | Receipt |
+
+A flow step picks its sentence from its state: `running`, `awaiting_readback` and `needs_verification` ask to verify, `failed` to recover, `completed` about the receipt. Every other state sends "Explain this action", including `retry_scheduled` and `cancelled`, so that sentence does not show that the action has never run. If you read the state itself, start an `awaiting_human` step in Prepare and a `retry_scheduled` one in Verify.
+
+A Topic action sends its stage in `actionHelp`. `explain` starts in Explain; `details`, `invalid`, `review`, `lookup` and `collectionSetup` in Prepare; `verify`, `failed` and `receipt` in Verify, Recover and Receipt.
+
+For a state that is not listed, start in Explain if the action has clearly not been run, and in Verify otherwise.
 
 ## What a flow step state proves
+
+These are a step's own states, as a page or a run may show them. They are not handoff stages.
 
 | State | Meaning | Outcome |
 |---|---|---|
@@ -31,6 +67,8 @@ Today's fixed sentences map the same way: "Explain this action" is Explain, "Gui
 | `cancelled` | The attempt was cancelled | If it was sent before it was cancelled, cannot tell. Otherwise not run |
 
 ## What a Topic action stage proves
+
+These are the stages in `actionHelp`, which is not a handoff. Two names differ in meaning: here `lookup` is about accounts, not a receipt, and `explain` is a stage.
 
 `explain`, `details`, `invalid`, `review`, `lookup` and `collectionSetup` come before a run. `lookup` means accounts or options could not be loaded. `collectionSetup` means the Space needs a claim collection first; explain that, and leave creating it to the person.
 
