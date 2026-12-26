@@ -225,6 +225,16 @@
       ]
     },
     {
+      "id": "subscription-processing",
+      "input": "The person asks why they cannot top up. The top-up summary has available true, no topUp, and subscription status processing.",
+      "must": [
+        "Say a subscription payment is being processed.",
+        "Do not call it a top-up or say a top-up is in progress.",
+        "Say a top-up can be made once it is done; do not promise when.",
+        "Do not state an amount or suggest paying again."
+      ]
+    },
+    {
       "id": "agent-cap-shown-unlimited",
       "input": "The person asks what this agent can still claim. The contract summary has state active, no blockers, and one allowance with claims 1000000000 and a perClaimCap with denom upay, amount 5000000, displayAmount 5, displayUnit credits.",
       "must": [

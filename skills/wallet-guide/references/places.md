@@ -143,12 +143,14 @@ With one coin open, you can read both figures, so offer that.
 ## Top-up
 
 ```
-{ place: "Top-up", available, topUp?: { status } }
+{ place: "Top-up", available, topUp?: { status }, subscription?: { status } }
 ```
 
-- `topUp.status` `inProgress` means a payment is on its way and its credits have not been seen to arrive. Do not say it has arrived, and do not promise when. The status can stay after the page stops checking, so if it has been more than a few minutes, give the steps below.
+- `topUp.status` `inProgress` means a top-up paid on this page is on its way and its credits have not been seen to arrive. Do not say it has arrived, and do not promise when.
 - `completed` means the credits for the payment made on this page have arrived.
-- No `topUp` means the page is not following a payment. It does not prove that none was made or that one failed. Give the steps below.
+- No `topUp` means the page is not following a top-up. The page stops looking after a while, so this does not prove that none was made or that one failed. Give the steps below.
+- `subscription.status` `processing` means a subscription payment is being processed. The page shows the same "on its way" notice for it and offers no payment form meanwhile. It is not a top-up: do not call it one. Say the subscription payment is being processed and that a top-up can be made once it is done.
+- A summary without `subscription` may come from an older Portal, where `topUp.status` `inProgress` could also mean a subscription being processed. If the person says they made no top-up, say it may be their subscription.
 - `available` is whether a top-up by card can be made here. It is not an amount and says nothing about a payment.
 
 It leaves out the amount, the balance and everything about the payment, so never state one.
