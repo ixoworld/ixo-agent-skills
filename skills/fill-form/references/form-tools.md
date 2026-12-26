@@ -45,7 +45,7 @@ If an answer controls whether others are visible, write it first, list the form 
 
 Match the form to a step by its title: the open form's title usually contains the step's title. If two steps could match, ask. Never pick by position in the list.
 
-1. **Look for an existing draft.** If the handoff gives a card reference, or `chatCards` has a draft for this step, read it with `get_action_card` and go to step 3.
+1. **Look for an existing draft.** If the handoff's subject is an `action-card`, use its `reference` as the `cardRef`. Otherwise look in `chatCards` for a draft of this step. If there is one, read it with `get_action_card` and go to step 3.
 2. **Prepare the draft.** Call `prepare_action_card` with the `targetHandle`, a new UUID as `requestId`, and `values`, one JSON string keyed by question name. You usually do not know the question names yet. In that case pass `"{}"`; never guess names. The result has `cardRef`, `revision`, `status`, `validation` and the form's `inputSchema`.
 3. **Propose the answers.** Read the questions in `inputSchema`, decide each one, then call `update_action_card` with the `cardRef`, a new UUID as `requestId`, `expectedRevision` set to the latest `revision`, and `patch`, one JSON string of the answers.
 4. **Check the result.** Report from the last successful call. `validation.issues` lists what the form still needs.

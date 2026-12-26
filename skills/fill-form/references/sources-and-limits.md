@@ -7,7 +7,7 @@ How to decide whether to answer a question. These rules are the same for an open
 | Source | Use it for | In the report |
 | --- | --- | --- |
 | What the user said in this conversation, including text they pasted | Any question it answers. It comes before every other source | "From what you told me" |
-| Evidence named in the handoff, such as a draft, an earlier submission or an attached file | Questions it answers directly | Name the evidence |
+| `evidence` in the handoff: inline `form-answers` or a `draft`, or a `ref` you can open | Questions it answers directly | Name the evidence |
 | The form's own context: the deed, collection, flow step or page it belongs to | Questions about that thing, such as its name | Name the thing |
 | Your memory of the user, such as their name, organisation or role | Questions about the user | Mark it and ask the user to check it |
 
