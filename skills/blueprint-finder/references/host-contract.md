@@ -25,7 +25,6 @@ The envelope travels as `handoff` inside the message's fenced `ixo-context` bloc
 | `ask` | The fixed sentence with the purpose in it |
 | `returnTo` | `{ kind: "flow-step", roomId, blockId, expects: "entities", via?: "creator" }`. With `via: "creator"`, the result goes to the flow's creator for review, not straight into the step |
 | `context` | `{ purpose, purposeStepId? }`. `purpose` is the purpose on its own. `purposeStepId` is the block id of the purpose step, sent when the selection step asks and exactly one purpose step comes before it. The search does not need it. The selection step's settings, such as a pinned blueprint, a list of allowed ones or a `filter`, are not sent |
-| `evidence` | May refer to a receipt when a participant signed the purpose. A reference is not a permission to search and does not widen one |
 | `constraints` | With `read-only`, report in chat and hand nothing back |
 | `source` | Who wrote `ask`: `user`, `app`, `flow-author` or `system` |
 
