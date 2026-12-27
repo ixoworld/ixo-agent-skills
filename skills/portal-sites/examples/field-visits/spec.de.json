@@ -1,0 +1,17 @@
+{
+  "title": "Vor-Ort-Besuche",
+  "description": "April – Juni 2026 · Fiktive Daten",
+  "widgets": [
+    {
+      "kind": "chart",
+      "title": "Monatliche Besuche",
+      "points": [
+        { "label": "April", "value": 21 },
+        { "label": "Mai", "value": 29 },
+        { "label": "Juni", "value": 34 }
+      ]
+    },
+    { "kind": "metric", "title": "Besuche insgesamt", "value": "84" },
+    { "kind": "metric", "title": "April bis Juni", "value": "+13" }
+  ]
+}

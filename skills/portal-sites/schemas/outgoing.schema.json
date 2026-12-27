@@ -1,0 +1,213 @@
+{
+  "$ref": "#/definitions/outgoing",
+  "definitions": {
+    "outgoing": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "protocol": {
+              "type": "string",
+              "const": "ixo.portal.iframe.v1"
+            },
+            "version": {
+              "type": "string",
+              "const": "1.0"
+            },
+            "requestId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": {
+              "type": "string",
+              "const": "SITE_INIT"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "$ref": "#/definitions/outgoing/anyOf/0/properties/requestId"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ]
+                },
+                "progress": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "channel",
+                "mode",
+                "progress"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "protocol",
+            "version",
+            "requestId",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "protocol": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/protocol"
+            },
+            "version": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/version"
+            },
+            "requestId": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/requestId"
+            },
+            "type": {
+              "type": "string",
+              "const": "SITE_CONTEXT"
+            },
+            "payload": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/payload"
+            }
+          },
+          "required": [
+            "protocol",
+            "version",
+            "requestId",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "protocol": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/protocol"
+            },
+            "version": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/version"
+            },
+            "requestId": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/requestId"
+            },
+            "type": {
+              "type": "string",
+              "const": "DATA_RESULT"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "$ref": "#/definitions/outgoing/anyOf/0/properties/requestId"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "day",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 30
+                    },
+                    "asOf": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "points",
+                    "asOf"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "channel",
+                "data"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "protocol",
+            "version",
+            "requestId",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "protocol": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/protocol"
+            },
+            "version": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/version"
+            },
+            "requestId": {
+              "$ref": "#/definitions/outgoing/anyOf/0/properties/requestId"
+            },
+            "type": {
+              "type": "string",
+              "const": "DATA_ERROR"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "$ref": "#/definitions/outgoing/anyOf/0/properties/requestId"
+                },
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "BUSY",
+                    "DENIED"
+                  ]
+                }
+              },
+              "required": [
+                "channel",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "protocol",
+            "version",
+            "requestId",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

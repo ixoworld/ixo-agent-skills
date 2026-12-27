@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      font:
+        16px/1.5 Inter,
+        system-ui,
+        sans-serif;
+      color: light-dark(#111, #f3f3f3);
+      background: light-dark(white, #070707);
+      margin: 16px;
+    }
+    button {
+      background: light-dark(#f1f1f1, #171818);
+      border: none;
+      border-radius: 8px;
+      font: inherit;
+      color: inherit;
+      min-height: 44px;
+      padding: 0 14px;
+    }
+    p {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 52px;
+      border-bottom: 1px solid light-dark(#e4e4e4, #202020);
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 992px) {
+      p {
+        min-height: 60px;
+      }
+    }
+  </style>
+  <main>
+    <h2>Field visits</h2>
+    <small>Fictional data</small> <button hidden>Highest first</button>
+    <div aria-live="polite"></div>
+  </main>
+  <script>
+    const origin = PARENT_ORIGIN,
+      version = "2026-01-26";
+    const output = document.querySelector("div"),
+      sort = document.querySelector("button");
+    let ready = false;
+    function send(message) {
+      parent.postMessage({ jsonrpc: "2.0", ...message }, origin);
+    }
+    addEventListener("message", (event) => {
+      if (
+        parent === window ||
+        event.source !== parent ||
+        event.origin !== origin
+      )
+        return;
+      const m = event.data;
+      if (m?.jsonrpc !== "2.0") return;
+      if (!ready && m.id === 1 && m.result?.protocolVersion === version) {
+        ready = true;
+        send({ method: "ui/notifications/initialized", params: {} });
+        return;
+      }
+      if (!ready || m.method !== "ui/notifications/tool-result") return;
+      const rows = m.params?.structuredContent?.rows;
+      if (
+        !Array.isArray(rows) ||
+        !rows.length ||
+        rows.length > 12 ||
+        !rows.every(
+          (p) =>
+            typeof p?.label === "string" &&
+            p.label.length <= 100 &&
+            Number.isSafeInteger(p.value) &&
+            p.value >= 0,
+        )
+      )
+        return;
+      function draw(list) {
+        output.replaceChildren();
+        for (const row of list) {
+          const line = document.createElement("p"),
+            value = document.createElement("strong");
+          line.textContent = row.label;
+          value.textContent = row.value;
+          line.append(value);
+          output.append(line);
+        }
+      }
+      draw(rows);
+      sort.hidden = false;
+      sort.onclick = () => draw([...rows].sort((a, b) => b.value - a.value));
+    });
+    if (parent !== window)
+      send({
+        id: 1,
+        method: "ui/initialize",
+        params: {
+          protocolVersion: version,
+          appInfo: { name: "field-visits", version: "1.0.0" },
+          appCapabilities: {},
+        },
+      });
+  </script>
+</html>
