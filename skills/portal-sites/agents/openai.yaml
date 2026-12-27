@@ -1,0 +1,4 @@
+interface:
+  display_name: "Portal Sites"
+  short_description: "Build, secure and manage Qi Sites in IXO Portal"
+  default_prompt: "Use $portal-sites to create a Portal-native dashboard with an editable VFS source, a verified manifest and a private preview."

@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Site</title><style>
+:root{color-scheme:light dark;--ixo-bg:light-dark(#fff,#070707);--ixo-text:light-dark(#111111,#f3f3f3);--ixo-muted:light-dark(#555555,#a6a6a6);--ixo-line:light-dark(#e4e4e4,#202020);--ixo-surface:light-dark(#f1f1f1,#171818)}
+[data-mode=dark]{color-scheme:dark}[data-mode=light]{color-scheme:light}
+body{background:var(--ixo-bg);color:var(--ixo-text);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+main{max-width:800px;margin:auto;padding:clamp(16px,4vw,44px);font-variant-numeric:tabular-nums}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em;margin:0;line-height:1.2}
+h2{font-size:16px;margin:0}p{color:var(--ixo-muted);white-space:pre-line;margin:6px 0 20px}
+main>div{display:grid;column-gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+section{min-width:0;border-top:1px solid var(--ixo-line);padding:20px 0}
+.chart,.text,.metric:only-child{grid-column:1/-1}
+.metric h2{font-size:14px;color:var(--ixo-muted);font-weight:450}
+strong{font-size:clamp(30px,5vw,48px);font-weight:500;letter-spacing:-.045em}
+button{cursor:pointer;color:inherit;border:none;background:none;font:inherit;padding:0}
+button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.toolbar,output,.rows button>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.toolbar{flex-wrap:wrap;margin-bottom:12px}
+.modes,output,.rows button:hover,.rows button[aria-pressed=true]{background:var(--ixo-surface);border-radius:10px}
+.modes{display:flex;padding:3px}
+.modes button{flex:1;white-space:nowrap;padding:0 12px;min-height:32px;border-radius:8px;font-size:14px;color:var(--ixo-muted)}
+.modes button[aria-pressed=true]{color:inherit;background:var(--ixo-bg);box-shadow:0 1px 4px #0002}
+.plot:not(.rows){display:flex;height:clamp(145px,31vh,228px);background:repeating-linear-gradient(to top,var(--ixo-line) 0 1px,transparent 1px 25%);overflow-x:auto;padding-bottom:34px;background-clip:content-box;background-origin:content-box}
+.plot:not(.rows) button{flex:1 0 80px;display:flex;align-items:end;justify-content:center;min-width:max-content}
+.plot:not(.rows) button>span{position:relative;display:block;width:56%;min-height:2px;border-radius:5px 5px 0 0;background:light-dark(#bbbcc0,#56575c)}
+.plot:not(.rows) button:is(:hover,[aria-pressed=true])>span{background:var(--ixo-text)}
+.plot:not(.rows) b,.plot:not(.rows) span span{position:absolute;text-align:center;left:-35%;width:170%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:550}
+.plot:not(.rows) b{bottom:calc(100% + 4px)}
+.plot:not(.rows) span span{top:calc(100% + 5px)}
+.rows button{display:block;width:100%;padding:0 12px;min-height:52px;text-align:left;border-bottom:1px solid var(--ixo-line)}
+.rows button>span{height:auto!important;flex-direction:row-reverse}
+output{margin-top:14px;flex-wrap:wrap;padding:12px 14px;font-size:14px}
+output span{color:var(--ixo-muted)}
+@media(max-width:992px),(pointer:coarse){.modes{width:100%}.modes button{min-height:44px}.rows button{min-height:60px}section{padding:14px 0}}
+</style><main></main><script type="application/json" id="site">SPEC</script><script>
+const site = JSON.parse(document.getElementById("site").textContent);
+const root = document.querySelector("main");
+function add(parent,tag,text){
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=String(text);
+  parent.append(el);
+  return el;
+}
+add(root,"h1",site.title);
+add(root,"p",site.description);
+const grid=add(root,"div");
+let channel, origin;
+const pending=new Map();
+const protocol="ixo.portal.iframe.v1";
+const ready=crypto.randomUUID();
+function send(type,payload,requestId=crypto.randomUUID()){
+  parent.postMessage({protocol,version:"1.0",requestId,type,payload},origin);
+}
+const allowed=["https://portal.qi.space","https://test.portal.qi.space","https://dev.portal.qi.space"];
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const exact=(v,keys)=>v!==null&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const validData=d=>exact(d,["points","asOf"])&&typeof d.asOf==="string"&&d.asOf.length<=40&&/^\d{4}-\d\d-\d\dT.*Z$/.test(d.asOf)&&Number.isFinite(Date.parse(d.asOf))&&
+ Array.isArray(d.points)&&d.points.length<=30&&d.points.every(p=>exact(p,["day","count"])&&typeof p.day==="string"&&/^\d{4}-\d\d-\d\d$/.test(p.day)&&Number.isSafeInteger(p.count)&&p.count>=0);
+let progress=false;
+function context(p){
+ if(!exact(p,["channel","mode","progress"])||typeof p.progress!=="boolean"||!["dark","light"].includes(p.mode))return;
+ document.documentElement.dataset.mode=p.mode;
+ progress=p.progress;
+ if(!progress){
+   for(const entry of pending.values()){clearTimeout(entry.timer);entry.reject(new Error("Unavailable"))}
+   pending.clear();
+ }
+ window.dispatchEvent(new Event("ixo-context"));
+}
+window.addEventListener("message",event=>{
+ const m=event.data;
+ if(parent===window||event.source!==parent||!allowed.includes(event.origin)||!exact(m,["type","protocol","version","requestId","payload"])||
+    m.protocol!==protocol||m.version!=="1.0"||typeof m.requestId!=="string"||!uuid.test(m.requestId))return;
+ const p=m.payload;
+ if(m.type==="SITE_INIT"&&m.requestId===ready&&!channel&&typeof p?.channel==="string"&&uuid.test(p.channel)){
+   if(!["dark","light"].includes(p.mode))return;
+   const legacy=exact(p,["channel","mode"]);
+   if(!legacy&&(!exact(p,["channel","mode","progress"])||typeof p.progress!=="boolean"))return;
+   channel=p.channel;origin=event.origin;context(legacy?{...p,progress:false}:p);
+   return;
+ }
+ if(!channel||event.origin!==origin||p?.channel!==channel)return;
+ if(m.type==="SITE_CONTEXT"){context(p);return}
+ const entry=pending.get(m.requestId);
+ if(!entry||!progress)return;
+ const ok=m.type==="DATA_RESULT"&&exact(p,["channel","data"])&&validData(p.data);
+ if(!ok&&!(m.type==="DATA_ERROR"&&exact(p,["channel","code"])&&["DENIED","BUSY"].includes(p.code)))return;
+ pending.delete(m.requestId);clearTimeout(entry.timer);
+ if(ok)entry.resolve(p.data);
+ else entry.reject(new Error(p.code));
+});
+window.ixoBridge=Object.freeze({
+ get connected(){return !!channel},
+ get canReadProgress(){return progress},
+ getData(query){
+ return new Promise((resolve,reject)=>{
+   if(!channel||!progress||pending.size>=4||!exact(query,["name","days"])||query.name!=="project.progress"||![7,30].includes(query.days))return reject(new Error("Unavailable"));
+   const id=crypto.randomUUID();
+   const timer=setTimeout(()=>{if(pending.delete(id))reject(new Error("Timeout"))},5000);
+   pending.set(id,{resolve,reject,timer});
+   send("GET_DATA",{channel,query},id);
+ });
+}});
+site.widgets.forEach((w,i)=>{
+ const section=add(grid,"section");
+ section.className=w.kind;
+ add(section,"h2",w.title);
+ if(w.kind==="text")add(section,"p",w.text);
+ if(w.kind==="metric")add(section,"strong",w.value);
+ if(w.kind==="chart"){
+   const de=document.documentElement.lang==="de";
+   const format=new Intl.NumberFormat(de?"de":"en",{maximumFractionDigits:6});
+   const max=Math.max(...w.points.map(p=>p.value))||1;
+   const total=w.points.reduce((sum,p)=>sum+p.value,0);
+   const toolbar=add(section,"div");
+   toolbar.className="toolbar";
+   toolbar.prepend(section.querySelector("h2"));
+   const modes=add(toolbar,"div");
+   modes.className="modes";
+   const chart=add(modes,"button",de?"Diagramm":"Chart");
+   const table=add(modes,"button",de?"Tabelle":"Table");
+   const plot=add(section,"div");
+   plot.className="plot";
+   const detail=add(section,"output");
+   detail.setAttribute("aria-live","polite");
+   const points=w.points.map(p=>{
+     const btn=add(plot,"button");
+     const bar=add(btn,"span");
+     bar.style.height=p.value/max*78+"%";
+     add(bar,"b",format.format(p.value));
+     add(bar,"span",p.label);
+     btn.setAttribute("aria-label",p.label+" · "+format.format(p.value));
+     btn.onclick=()=>choose(btn,p);
+     return btn;
+   });
+   function choose(btn,p){
+     points.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+     detail.replaceChildren();
+     add(detail,"b",p.label+" · "+format.format(p.value));
+     if(total)add(detail,"span",Math.round(p.value/total*100)+(de?" % der Summe":"% of total"));
+   }
+   function display(rows){
+     chart.setAttribute("aria-pressed",String(!rows));
+     table.setAttribute("aria-pressed",String(rows));
+     plot.classList.toggle("rows",rows);
+   }
+   chart.onclick=()=>display(false);
+   table.onclick=()=>display(true);
+   display(false);
+   choose(points.at(-1),w.points.at(-1));
+ }
+ const select=()=>{if(channel)send("SITE_SELECTION",{channel,widgetId:"w"+i,widget:w})};
+ section.addEventListener("click",select);
+ section.addEventListener("focus",select);
+ section.tabIndex=0;
+});
+if(parent!==window)for(const target of allowed)parent.postMessage({protocol,version:"1.0",type:"READY",payload:{},requestId:ready},target);
+</script></html>

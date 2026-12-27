@@ -1,0 +1,237 @@
+{
+  "$ref": "#/definitions/incoming",
+  "definitions": {
+    "incoming": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "protocol": {
+              "type": "string",
+              "const": "ixo.portal.iframe.v1"
+            },
+            "version": {
+              "type": "string",
+              "const": "1.0"
+            },
+            "requestId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": {
+              "type": "string",
+              "const": "READY"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "protocol",
+            "version",
+            "requestId",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "protocol": {
+              "$ref": "#/definitions/incoming/anyOf/0/properties/protocol"
+            },
+            "version": {
+              "$ref": "#/definitions/incoming/anyOf/0/properties/version"
+            },
+            "requestId": {
+              "$ref": "#/definitions/incoming/anyOf/0/properties/requestId"
+            },
+            "type": {
+              "type": "string",
+              "const": "GET_DATA"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "$ref": "#/definitions/incoming/anyOf/0/properties/requestId"
+                },
+                "query": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "const": "project.progress"
+                    },
+                    "days": {
+                      "type": "number",
+                      "enum": [
+                        7,
+                        30
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "days"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "channel",
+                "query"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "protocol",
+            "version",
+            "requestId",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "protocol": {
+              "$ref": "#/definitions/incoming/anyOf/0/properties/protocol"
+            },
+            "version": {
+              "$ref": "#/definitions/incoming/anyOf/0/properties/version"
+            },
+            "requestId": {
+              "$ref": "#/definitions/incoming/anyOf/0/properties/requestId"
+            },
+            "type": {
+              "type": "string",
+              "const": "SITE_SELECTION"
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "$ref": "#/definitions/incoming/anyOf/0/properties/requestId"
+                },
+                "widget": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "text"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "text": {
+                          "type": "string",
+                          "maxLength": 1400
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "title",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "metric"
+                        },
+                        "title": {
+                          "$ref": "#/definitions/incoming/anyOf/2/properties/payload/properties/widget/anyOf/0/properties/title"
+                        },
+                        "value": {
+                          "$ref": "#/definitions/incoming/anyOf/2/properties/payload/properties/widget/anyOf/0/properties/title"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "title",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "chart"
+                        },
+                        "title": {
+                          "$ref": "#/definitions/incoming/anyOf/2/properties/payload/properties/widget/anyOf/0/properties/title"
+                        },
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "$ref": "#/definitions/incoming/anyOf/2/properties/payload/properties/widget/anyOf/0/properties/title"
+                              },
+                              "value": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1000000000000
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "title",
+                        "points"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "widgetId": {
+                  "type": "string",
+                  "pattern": "^w(?:[0-9]|1[01])$"
+                }
+              },
+              "required": [
+                "channel",
+                "widgetId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "protocol",
+            "version",
+            "requestId",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

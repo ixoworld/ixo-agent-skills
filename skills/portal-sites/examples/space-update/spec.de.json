@@ -1,0 +1,13 @@
+{
+  "title": "Gartenbericht",
+  "description": "Fiktives Gemeinschaftsprojekt · Mai 2026",
+  "widgets": [
+    { "kind": "metric", "title": "Bepflanzte Beete", "value": "18 von 24" },
+    { "kind": "metric", "title": "Freiwillige", "value": "12" },
+    {
+      "kind": "text",
+      "title": "Nächster Besuch",
+      "text": "Samstag, 9. Mai um 09:00 Uhr. Wir treffen uns am Geräteschuppen und bepflanzen die letzten sechs Beete."
+    }
+  ]
+}

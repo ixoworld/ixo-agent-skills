@@ -1,0 +1,34 @@
+{
+  "protocol": "ixo.portal.iframe.v1",
+  "appId": "abcdefghijklmno23456",
+  "name": "Field visits",
+  "iframe": {
+    "src": "https://s-abcdefghijklmno23456-r7k3mp2n.qispace.app/index.html",
+    "title": "Field visits"
+  },
+  "view": {
+    "defaultMode": "domains-panel",
+    "fullscreenReturnMode": "domains-panel"
+  },
+  "site": {
+    "profile": "portal-sites",
+    "revision": "1.1",
+    "release": "r7k3mp2n",
+    "bridge": {
+      "theme": true,
+      "selection": "widget",
+      "optionalReads": [
+        "project.progress"
+      ]
+    }
+  },
+  "capabilities": [],
+  "features": {
+    "resize": false,
+    "navigate": false,
+    "transaction": false,
+    "assistantPrompt": false,
+    "actionBlock": false,
+    "memoryImport": false
+  }
+}

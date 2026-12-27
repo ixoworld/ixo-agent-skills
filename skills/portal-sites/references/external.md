@@ -1,0 +1,7 @@
+# Existing external sites only
+
+Preserve an existing separately operated site when requested. Constellation is reserved for internally hosted IXO applications through its GitHub repository. Use managed Sites for new user builds. Never reuse a managed host or site profile with the external bridge.
+
+Read the target Portal's lib/domainIframe/schemas.ts, manifest.ts and types/domainIframe.ts before migration. Retain verified linked-resource discovery. Use an exact HTTPS origin, same-origin manifest and iframe, CSP frame-ancestors pinned to the approved Portal, sandbox and no-referrer. Avoid cross-site cookie requirements. Default capabilities to [] and all features to false. Do not load a privileged legacy plugin as a managed site. Review any existing delegation separately and minimize it before release.
+
+This profile uses legacy READY → INIT, not SITE_INIT. Check source equals parent and exact allowlisted origin for every event including initial and repeated INIT. Check protocol, version, type, payload, length and correlation. Use exact targetOrigin including READY. Never log or retain legacy wallet or identity fields. Map only allowlisted theme values with a constrained colour or length grammar. Decline arbitrary CSS, URLs, secret material, unrequested navigation and automatic assistant prompts. Portal must approve privileged actions independently. For migration rebuild content as a validated spec, create a private VFS draft and test the new integration before retiring the original.

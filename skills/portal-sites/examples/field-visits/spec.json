@@ -1,0 +1,17 @@
+{
+  "title": "Field visits",
+  "description": "April – June 2026 · Fictional data",
+  "widgets": [
+    {
+      "kind": "chart",
+      "title": "Monthly field visits",
+      "points": [
+        { "label": "April", "value": 21 },
+        { "label": "May", "value": 29 },
+        { "label": "June", "value": 34 }
+      ]
+    },
+    { "kind": "metric", "title": "Total visits", "value": "84" },
+    { "kind": "metric", "title": "April to June", "value": "+13" }
+  ]
+}

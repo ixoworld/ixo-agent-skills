@@ -1,0 +1,13 @@
+{
+  "title": "Garden report",
+  "description": "Fictional community project · May 2026",
+  "widgets": [
+    { "kind": "metric", "title": "Plots planted", "value": "18 of 24" },
+    { "kind": "metric", "title": "Volunteers", "value": "12" },
+    {
+      "kind": "text",
+      "title": "Next visit",
+      "text": "Saturday, 9 May at 09:00. Meet by the tool shed to finish the last six plots."
+    }
+  ]
+}

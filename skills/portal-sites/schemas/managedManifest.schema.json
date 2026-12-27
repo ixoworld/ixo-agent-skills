@@ -1,0 +1,173 @@
+{
+  "$ref": "#/definitions/managedManifest",
+  "definitions": {
+    "managedManifest": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "ixo.portal.iframe.v1"
+        },
+        "appId": {
+          "type": "string",
+          "pattern": "^[a-z2-7]{20}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "iframe": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "title": {
+              "$ref": "#/definitions/managedManifest/properties/name"
+            }
+          },
+          "required": [
+            "src",
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        "view": {
+          "type": "object",
+          "properties": {
+            "defaultMode": {
+              "type": "string",
+              "const": "domains-panel"
+            },
+            "fullscreenReturnMode": {
+              "type": "string",
+              "const": "domains-panel"
+            }
+          },
+          "required": [
+            "defaultMode",
+            "fullscreenReturnMode"
+          ],
+          "additionalProperties": false
+        },
+        "site": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "const": "portal-sites"
+            },
+            "revision": {
+              "type": "string",
+              "const": "1.1"
+            },
+            "release": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]{8,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bridge": {
+              "type": "object",
+              "properties": {
+                "theme": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "selection": {
+                  "type": "string",
+                  "const": "widget"
+                },
+                "optionalReads": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": [
+                    {
+                      "type": "string",
+                      "const": "project.progress"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "theme",
+                "selection",
+                "optionalReads"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "profile",
+            "revision",
+            "release",
+            "bridge"
+          ],
+          "additionalProperties": false
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 0
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "resize": {
+              "type": "boolean",
+              "const": false
+            },
+            "navigate": {
+              "type": "boolean",
+              "const": false
+            },
+            "transaction": {
+              "type": "boolean",
+              "const": false
+            },
+            "assistantPrompt": {
+              "type": "boolean",
+              "const": false
+            },
+            "actionBlock": {
+              "type": "boolean",
+              "const": false
+            },
+            "memoryImport": {
+              "type": "boolean",
+              "const": false
+            }
+          },
+          "required": [
+            "resize",
+            "navigate",
+            "transaction",
+            "assistantPrompt",
+            "actionBlock",
+            "memoryImport"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol",
+        "appId",
+        "name",
+        "iframe",
+        "view",
+        "capabilities",
+        "features"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
