@@ -4,7 +4,7 @@ description: "Compose or refine a reviewable Topic Protocol v4 Draft from a pers
 license: Apache-2.0
 metadata:
   author: IXO
-  version: "3.5.3"
+  version: "3.5.4"
   category: collaboration
   topic-protocol: "1.0.0-rc.7"
   topic-contract-profile: qi.topic-contract-state/v4
@@ -38,7 +38,7 @@ consent. Both views use exactly the same confirmation and validation gates.
 Keep identifiers, hashes, raw validator output, and implementation details in
 Advanced details or a linked artifact. Never require users to repair JSON.
 
-This skill release is 3.5.3; the unchanged composition handoff remains 3.5.2.
+This skill release is 3.5.4; the unchanged composition handoff remains 3.5.2.
 
 ## Portal conversation path
 
@@ -52,7 +52,9 @@ Use `requestMode` to choose the work before loading references. The Portal's `mo
 
 On every path, write texts the way the Portal reads them, as the end of a sentence with no leading label: the purpose finishes "This Topic exists to …", the outcome is a noun phrase finishing "When it is done there will be …", and the completion definition finishes "It is done when …" without repeating "Done when". Keep the roles the person gave ("Mike should do it" is who does the work, "I accept" is the acceptor) and name people only by IDs the host supplied; when someone named is not among them, say plainly that they need to be invited to the room first.
 
-When the person chose a room in the Portal and the active staging tool supports host completion, use `routing.roomResolution: { target: "current-room", status: "unresolved", evidence: [] }` and omit `destinationEvidenceToken`. Keep `execution.commitEligible: false`, `contractDraft.readiness: requires-host-fields`, and the unresolved host fields explicit. Do not add a room blocker solely for this supported host completion. Preserve genuine permission, confidentiality, Shape, or other blockers. The host verifies and fills the destination before opening the Draft; this is not authorization to write Matrix state.
+For a new standard Question or Task in the selected room, prefer the structured `draft` argument when the active tool offers it. Follow the structured path in the Portal template. The instructions for assembling a full composition, generating identifiers and copying Shape pins apply only to the full path. Preserve all requested content, policy and recipe requirements.
+
+For a full composition, when the person chose a room in the Portal and the active staging tool supports host completion, use `routing.roomResolution: { target: "current-room", status: "unresolved", evidence: [] }` and omit `destinationEvidenceToken`. Keep `execution.commitEligible: false`, `contractDraft.readiness: requires-host-fields`, and the unresolved host fields explicit. Do not add a room blocker solely for this supported host completion. Preserve genuine permission, confidentiality, Shape, or other blockers. The host verifies and fills the destination before opening the Draft; this is not authorization to write Matrix state.
 
 Do not rediscover that room with `findEntity`, `getEntityProfileDomain`, or `resolve_domain_topic_rooms`. If the active host requires a token, call `list_topic_destinations` once with the exact supplied `roomId`. A different destination or a requested new room follows [room-resolution.md](references/room-resolution.md).
 
@@ -201,7 +203,7 @@ For a Project, ask only the smallest unresolved questions: what exists when it i
 
 Compose on the Kind's Base Recipe. There is no bundled catalog of Topic Recipes: the samples shipped inside `@ixo/topic-protocol` are not offered and the Portal rejects a handoff that pins one. Record `strategy: base-recipe`, `registryLookup: not-performed` and `registryReason: pinned-catalog-only`. Do not search a Marketplace.
 
-When the person names a recipe published on chain (a `protocol/topic` domain DID, usually with a version, for example from the Portal's shelf), call `resolve_published_recipe` once. It returns the exact `topicRecipeRef`, the recipe's brief, and per compatible Kind the `shapeSources` and `shapeDigest` the Portal will require. Copy them verbatim, record `strategy: topic-recipe`, `topicRecipeCode` = the recipe's code, `registryLookup: host-supplied`, `registryReason: portal-published-recipe`, and seed the Draft text from the brief. If the tool reports the file is a brief without rules, compose on the Base Recipe and say so. Never fetch the file, compute a digest, or guess a version yourself.
+When the person names a recipe published on chain (a `protocol/topic` domain DID, usually with a version, for example from the Portal's shelf), call `resolve_published_recipe` once. It returns the exact `topicRecipeRef`, the recipe's brief, and per compatible Kind the `shapeSources` and `shapeDigest` the Portal will require. For structured staging, copy only the exact `topicRecipeRef` into `draft` and seed the text from the brief. For a full composition, copy the pins verbatim, record `strategy: topic-recipe`, `topicRecipeCode` = the recipe's code, `registryLookup: host-supplied`, `registryReason: portal-published-recipe`, and seed the Draft text from the brief. If the tool reports the file is a brief without rules, compose on the Base Recipe and say so. Never fetch the file, compute a digest, or guess a version yourself.
 
 Resolve the Effective Shape with the pinned protocol resolver. If the runtime cannot do so, use an exact entry from [references/topic-shape-pins.json](references/topic-shape-pins.json). If neither is available, emit `BLOCKED_SHAPE_SOURCE_UNAVAILABLE`; do not write.
 

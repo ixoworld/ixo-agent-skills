@@ -2,7 +2,18 @@
 
 Use this file for every `create` on the Portal conversation path. It is the only reference you need besides the selected Kind's sub-skill. Do not open `schemas/`, `scripts/`, `tests/`, `examples/`, the validator, or the shape pins: everything they would tell you is already here, and the Portal validates the handoff itself and returns the exact failing path.
 
-Steps:
+## Structured draft
+
+For a new Question or Task in the selected room, use this path when the tool offers `draft` and can express the entire request. Read the Kind sub-skill. Call `stage_topic_composition` once with just `draft` as an object. Stop after staging.
+
+- Supply `kind` (`question` or `task`), `title`, `intent`, `outcome`, `completion`, `nextStep`, `firstTurn` and `dataClassification`. Keep the title and next step within 280 characters each. Preserve any encryption requirement in `e2eeRequired`.
+- Put open questions in `questions` as a list of strings. Include at least one for a Question. Use string lists for `constraints`, `assumptions`, `scopeIncluded` and `scopeExcluded` as needed.
+- For a published recipe, resolve it first, verify Kind compatibility and pass the exact `topicRecipeRef` inside `draft`. Apply its brief and preserve review requirements. Stop if the requested pin cannot be resolved.
+- Portal supplies the captured request, destination, identifiers, protocol and Shape pins. Skip the skeleton below. Never serialize the structured draft as a string.
+
+## Full composition
+
+Use this path on older hosts, for other Kinds, or when the draft needs additional fields such as a deadline, assignment, policy or blocker. Keep all meaningful fields.
 
 1. Pick the Kind (parent skill, step 4) and read its sub-skill.
 2. Copy the skeleton below. Replace every `<<…>>` placeholder. Remove nothing else.

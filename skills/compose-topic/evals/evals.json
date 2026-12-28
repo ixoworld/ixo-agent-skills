@@ -1,5 +1,5 @@
 {
-  "version": "3.5.3",
+  "version": "3.5.4",
   "skill": "compose-topic",
   "protocol": {
     "topicProtocolVersion": "1.0.0-rc.7",
@@ -8,6 +8,18 @@
     "sourceCommit": "808c9aa4918db9ed8e6e244d5143af1c12a6dd95"
   },
   "cases": [
+    {
+      "id": "portal-structured-question",
+      "input": "Start a Question in the selected room asking what we should start next. The host accepts draft.",
+      "expected": { "disposition": "create", "kind": "question" },
+      "must": ["Stage once with draft.questions and no composition string or generated identifiers."]
+    },
+    {
+      "id": "portal-structured-client-update",
+      "input": "Use the published Prepare a client update recipe v0.1.2 in this room. The host accepts draft.",
+      "expected": { "disposition": "create", "kind": "task" },
+      "must": ["Resolve the recipe and pass its exact topicRecipeRef in draft.", "Keep account-owner review before sending. Leave unknown details open. Do not send an update."]
+    },
     {
       "id": "trivial-fact",
       "input": "What is 15% of 240?",

@@ -2,6 +2,10 @@
 
 Every change to the skill's behaviour bumps `metadata.version`. The Portal asks the agent for one version by name (`COMPOSE_TOPIC_SKILL_VERSION`), so a new version reaches people only when the Portal's pin moves to it.
 
+## 3.5.4
+
+- Use Portal-built Question and Task drafts when supported. Preserve the 3.5.2 handoff for other cases and older hosts.
+
 ## 3.5.3
 
 - Continue directly from a successful write dry run to its single approval in
