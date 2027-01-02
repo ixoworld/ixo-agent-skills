@@ -1,0 +1,28 @@
+name: Topic Update checks
+on:
+  pull_request:
+    paths:
+      - 'skills/topic-update/**'
+      - '.github/workflows/topic-update.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'skills/topic-update/**'
+      - '.github/workflows/topic-update.yml'
+permissions:
+  contents: read
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/validate-skill.sh skills/topic-update
+      - run: npm ci --no-audit --no-fund
+        working-directory: skills/topic-update
+      - run: npm test
+        working-directory: skills/topic-update
+      - run: npm run typecheck
+        working-directory: skills/topic-update
