@@ -1,0 +1,4 @@
+interface:
+  display_name: "Topic Update"
+  short_description: "Draft a short, sourced progress update for a Topic"
+  default_prompt: "Use $topic-update to read the open Topic, gather what changed since its last progress update from the Discussion, Actions and connected sources, and return a draft of at most three lines with its sources for me to review and post."

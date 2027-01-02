@@ -1,0 +1,49 @@
+schema_version: "1.0"
+name: "topic_update"
+version: "1.0.0"
+description: |
+  Drafts a short, sourced progress update for an existing Topic from its contract
+  state, in-app context, agent memory and connected sources such as Gmail and Slack.
+  The person reviews and posts it. Use when a person asks Qi to write or record a
+  progress update for a Topic, or asks what has happened, what is next or what is
+  blocked on it.
+
+requirements:
+  capabilities:
+    - name: "topic_progress_post"
+      resource: "did:qi:topic:discussion"
+      ability: "create"
+      description: "Prepare a marked progress update for a Topic's Discussion"
+
+    - name: "ipfs_store"
+      resource: "did:ipfs:content"
+      ability: "write"
+      description: "Store the evidence record of a prepared update"
+
+tools:
+  - name: "plan_source_sweep"
+    description: |
+      Builds one read-only search per connected source (Gmail, Slack) for the
+      Topic's title, keywords and people inside the update window, and lists the
+      sources it skipped because they are not connected.
+    handler: "src/handlers.ts#planSourceSweep"
+    type: "read_only"
+    required_auth: null
+
+  - name: "check_update"
+    description: |
+      Checks a draft update: length, line count, provenance for every claim, no
+      raw identifiers, no secrets, not a repeat of the previous update, and a
+      named blocker when it is marked blocked.
+    handler: "src/handlers.ts#checkUpdate"
+    type: "read_only"
+    required_auth: null
+
+  - name: "prepare_update_post"
+    description: |
+      Builds the Discussion message that carries the ixo.topic.progress mark for
+      a draft that passes check_update, stores an evidence record of hashes, and
+      returns its CID. It does not send the message.
+    handler: "src/handlers.ts#prepareUpdatePost"
+    type: "transition"
+    required_auth: "topic_progress_post"

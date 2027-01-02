@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skills.ixo.earth/topic-update/topic-update-draft.schema.json",
+  "title": "TopicUpdateDraft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "mode", "topicId", "window", "status", "claims", "skippedSources", "check"],
+  "properties": {
+    "version": { "const": "1.0.0" },
+    "mode": { "enum": ["draft", "answer"] },
+    "topicId": { "type": "string", "minLength": 1 },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["since", "until"],
+      "properties": {
+        "since": { "type": "string", "format": "date-time" },
+        "until": { "type": "string", "format": "date-time" }
+      }
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "NO_CHANGE",
+        "PARTIAL_SOURCES",
+        "BLOCKED_TOPIC_UNREADABLE",
+        "BLOCKED_TOPIC_FINISHED",
+        "BLOCKED_SECRET_DETECTED",
+        "BLOCKED_CHECK_FAILED"
+      ]
+    },
+    "text": { "type": "string", "maxLength": 600 },
+    "blocked": { "type": "boolean" },
+    "blockedOn": { "type": "string", "maxLength": 120 },
+    "answer": { "type": "string" },
+    "claims": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "claim", "sources"],
+        "properties": {
+          "kind": { "enum": ["done", "next", "blocked", "risk"] },
+          "claim": { "type": "string", "minLength": 1, "maxLength": 400 },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "ref", "observedAt"],
+              "properties": {
+                "kind": { "enum": ["discussion", "action", "file", "flow", "gmail", "slack", "memory"] },
+                "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+                "observedAt": { "type": "string", "format": "date-time" },
+                "by": { "type": "string", "maxLength": 120 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "skippedSources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "reason"],
+        "properties": {
+          "source": { "type": "string" },
+          "reason": { "enum": ["not-connected", "failed", "not-permitted"] }
+        }
+      }
+    },
+    "suggestedContractChanges": { "type": "array", "items": { "type": "string" }, "maxItems": 5 },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "findings"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "severity", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "severity": { "enum": ["error", "warning"] },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "enum": ["ready", "NO_CHANGE", "PARTIAL_SOURCES"] }, "mode": { "const": "draft" } } }, "then": { "required": ["text", "blocked"] } },
+    { "if": { "properties": { "blocked": { "const": true } }, "required": ["blocked"] }, "then": { "required": ["blockedOn"] } }
+  ]
+}
